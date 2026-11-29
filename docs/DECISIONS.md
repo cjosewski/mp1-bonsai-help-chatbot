@@ -3734,6 +3734,1116 @@ Iteration-log record for generator v2, completed (this carries into the B10 iter
   analysis and B10 submission with the B8 and v2 results reported as measured, and no
   further generator run.
 
+### November 27, 2026: iteration continues to generator v3 (Chad's decision)
+
+- **Owner decisions (Chad, November 27, 2026).** This replaces the next step above. Chad
+  said: "Keep iterating. The assignment criteria is it won't pass until the overall
+  pass/fail threshold is >80%."
+  - On the evidence for v3 he chose "Items, decisions and notes (Recommended)".
+  - On labeling he chose "Mixed blind, reuse baseline (Recommended)".
+- **What the target means here.** The rubric's corrected overall pass is at least 80%, and
+  the improvement ratio must be strictly above 0.80. Neither threshold changes. Against a
+  baseline arm that fails 20 of 20, both need at least 17 of 20 corrected items passing.
+- **Evidence for v3.**
+  - It departs from v1.2 and v2, which used no label note text.
+  - Generator v3 may be designed from the items of `v2-blind-1` (both arms), Chad's
+    per-dimension decisions on them and his label notes.
+  - The notes stay in the local ledger and scratchpad, outside Git. No note text is
+    quoted in the prompt, this log or any committed file.
+  - The item texts v3 was designed from are not reused. But a v3 collection with seed 2026
+    would get the same batch-1 slots, setups and offered sections as `corrected-v2-1`. Its
+    seed is settled in the v3 pre-registration: a new seed, or seed 2026 with that overlap
+    disclosed.
+- **Labeling design (to be pre-registered with v3).** A new collection of v3 items, and
+  one mixed blind assessment: 20 v3 items, and 20 baseline items from
+  `baseline-2026-11-26-cohort-1` that `v2-blind-1` did not select (`--exclude-assessment
+  v2-blind-1`). There is no new baseline collection. The baseline cohort has 10 items per
+  category, and `v2-blind-1` used 4 of each, so 6 per category remain: enough for one more
+  mixed round of 20, not two.
+- **Ceiling, disclosed before any v3 run.** The design analysis judged that, even with
+  every proposed change working on v2's 20 slots, 13 to 17 would pass. About 3 slots were
+  offered only sections no prompt can turn into a full answer: an introduction, a figure,
+  or a shortcut the docs leave unknown. This is an estimate, not a measurement.
+- **Further owner decisions (Chad, November 27, 2026).**
+  - On a development diagnostic before the assessed round he chose "Yes, dev diagnostic
+    first (Recommended)". v3 is run on the development split, with no labels, and revised
+    from those outputs before it is pinned and pre-registered.
+  - On scope he chose "Prompt only (Recommended)". The sampler and gate stay frozen, and
+    any shortfall is reported.
+  - On the seed he chose "Seed 2026". The assessed v3 collection gets the same batch-1
+    slots, setups and offered sections as `corrected-v2-1`, the slots v3 was designed
+    from. That overlap is a disclosed limit, and it brings the v2 and v3 arms closer to a
+    paired comparison.
+- **Method: small incremental changes (Chad, November 27, 2026).** Chad said: "The idea
+  is, from here we make small incremental changes each iteration, step by step improving
+  accuracy until we reach the threshhold. The categories, the method, the prompt are in
+  place. We now iterate on those improving them incrementally. We don't start over."
+  - A first v3 draft was a rewrite (2,152 words against v2's 1,234). It is discarded, was
+    never run, and is not committed.
+  - Each iteration from here is v2's text plus a small change taken from the ranked list
+    of the `v2-blind-1` analysis, highest first.
+  - The ranked list, highest first:
+    - C1: one task from one section.
+    - C2: ask only what the chosen section gives.
+    - C3: a fixed setup sentence, and the wrong new-project line removed.
+    - C4: a safety risk tied to the kind of step.
+    - C5: no plain Blender steps on IFC objects.
+    - C6: tips drawn from facts the item does not use.
+    - C7: the gap rule narrowed.
+    - C8: no hotkeys or panel locations from memory.
+    - C9: the closing paragraph.
+- **v3 = v2 + C1.** The other text of v2 is unchanged.
+  - The role line asks for one task, built from the section that gives its steps.
+  - The context says the sections are drawn at random and often belong to different
+    tasks.
+  - Rule 1 says to choose one section that fits the category and gives the most complete
+    procedure for the model state, and to ask about that one task. Another section is
+    cited only for a step of the same task. Sections from other tasks are left out.
+  - The evidence for C1 is in the analysis of `v2-blind-1`. In v2, 6 of the 8 items citing
+    two or more pages fail D1, against 3 of the 12 single-page items. All 10 questions
+    that ask for two or more things fail overall. Both v2 passes ask one section's one
+    task. No note text is used.
+
+### November 27, 2026: development diagnostics; C1 dropped, C2 tried next
+
+- **Stand-in grader (assistant's call; diagnostic only).** Development candidates are
+  graded blind by assistant subagents. Each item gets 3 independent votes, and the
+  majority decides each dimension.
+  - Each grader reads only `config/rubric.json` and one item file. That file holds the
+    category, the setup, the seven fields, the quotes and the cited section text, with
+    no arm, decision or note.
+  - These grades are never labels, judge evidence or calibration. They steer the next
+    small change only.
+- **Agreement with Chad on `v2-blind-1`** (40 items; the grader saw neither decisions nor
+  notes):
+
+  | | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Stand-in grader | 85% | 72.5% | 82.5% | 85% | 95% | 82.5% |
+  | Judge `v2-judge-1` | 52.5% | 65% | 65% | 72.5% | 82.5% | 70% |
+
+  - On overall pass the grader agreed with Chad on 39 of 40 items.
+  - It is stricter than Chad on D2: it fails 11 items that he passed.
+- **Development runs.** These are on the development split, with seed 2027, 30 slots and
+  no labels. Their configs are `config/run.v2-dev.local.json` and
+  `config/run.v3-dev.local.json`, both git-ignored.
+  - `development-v3-a`: v2 + C1 (prompt SHA-256 `0aebe123…`, kept as the run's
+    `prompt.md`). 29 of 30 were valid initially, 1 was recovered on retry, and 26 of 30
+    were retained.
+  - `development-v2-a`: v2, the control, with the same 30 slots, setups and offered
+    sections. 30 of 30 were valid initially, and 25 of 30 were retained. The gate exited
+    with code 1 on the category-share check (minimum share 0.18), as earlier assessed
+    batches did.
+- **C1 result (stand-in grader, paired slots).**
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v2 (control) | 3/30 | 14 | 20 | 10 | 7 | 11 | 5 |
+  | v2 + C1 | 1/30 | 17 | 17 | 8 | 7 | 13 | 13 |
+
+  - The dimension columns are failures.
+  - C1 made questions single-task (28 of 30 items cite one page, against 16 of 30). But
+    tip failures rose from 5 to 13, with 11 slots going from pass to fail. A single
+    section leaves the tip no unused fact.
+- **Owner decisions (Chad, November 27, 2026).**
+  - He chose "Drop C1; try C2 on v2 (Recommended)".
+  - On development runs he chose "Yes, standing go-ahead (Recommended)". Each candidate's
+    development diagnostic runs without a separate ask. Every assessed collection,
+    labeled round and judge run still needs his explicit go-ahead.
+- **Keep rule for a change.** This is the assistant's proposal, which Chad accepted with
+  the choice above. On the paired development slots, a change is kept only if:
+  - the stand-in grader's overall pass does not drop;
+  - its target dimension improves; and
+  - no other dimension has more than 3 more failures, the B8 "no worse" margin.
+
+  Otherwise it is dropped, and the next change is tried on the last kept prompt.
+- **Current candidate: v2 + C2** (`prompts/generator-v3.md`). One rule is inserted after
+  rule 1: ask only what the chosen section answers.
+  - Leave out shortcuts, values, panel locations or results the section omits or marks
+    unknown.
+  - Add a goal, worry or condition only when a step reaches it.
+  - When no section gives a full procedure, ask the narrower thing the best section
+    answers in full.
+  - It is run as `development-v3-b`.
+- **Noise band.** Two checks set how far a result moves by chance.
+  - Re-grading `development-v2-a` with 3 fresh votes per item moved each dimension by at
+    most 2. Overall pass stayed 3 of 30.
+  - A second v2 run, `development-v2-b`, used the same 30 slots. It was 30 of 30 valid
+    initially, and 28 of 30 were retained. Between the two v2 runs, a dimension's failures
+    differ by up to 3, and overall pass is 2 or 3 of 30.
+  - A change therefore counts only if it clears both v2 runs.
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v2, run a | 3/30 | 14 | 20 | 10 | 7 | 11 | 5 |
+  | v2, run b | 2/30 | 17 | 17 | 9 | 8 | 9 | 6 |
+  | v2 + C1 | 1/30 | 17 | 17 | 8 | 7 | 13 | 13 |
+  | v2 + C2 | 1/30 | 13 | 22 | 10 | 5 | 11 | 12 |
+
+  - **C2 dropped by the keep rule.** Its D1 change (13, against 14 and 17) is within the
+    noise, and tip failures rose to 12, against 5 and 6.
+  - C1 and C2 both narrow the question to what one section gives, which leaves the tip no
+    unused fact.
+  - The C2 candidate is kept as `runs/development-v3-b/prompt.md`.
+- **Current candidate: v2 + C3** (`prompts/generator-v3.md`), run as `development-v3-c`.
+  - v2's setup rule is replaced in place by a fixed opening sentence, "This applies to
+    Blender … with Bonsai …, for an … model …", with set wording for the discipline and
+    the model state. A sentence beginning "This assumes" follows it.
+  - The wrong line "For a new project, no IFC file is open yet" is removed.
+  - The `answer` placeholder in the output format names the two sentences.
+- **C3 kept: v3 = v2 + C3** (`prompts/generator-v3.md`, the same text as
+  `runs/development-v3-c/prompt.md`).
+  - The run was 30 of 30 valid initially, and 27 of 30 were retained.
+  - All 30 answers open with the setup sentence and include a "This assumes" sentence,
+    with no placeholder or raw value left in them.
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v2, runs a and b | 3/30, 2/30 | 14, 17 | 20, 17 | 10, 9 | 7, 8 | 11, 9 | 5, 6 |
+  | v2 + C3 | 3/30 | 14 | 19 | 10 | 7 | 3 | 8 |
+
+  - D5 failures fell to 3, against 11 and 9.
+  - Overall pass did not drop.
+  - No other dimension worsened by more than 3.
+- **Current candidate: v4 = v3 + C4** (`prompts/generator-v4.md`), run as
+  `development-v4-a`. It replaces only the last sentence of the safety rule, the one
+  for steps that change nothing.
+  - For view, select or inspect steps, the risk is a wrong reading carried into the
+    user's work, and the precaution is the check that confirms it.
+  - A view a toggle puts back is not a lasting problem.
+  - Warn only about what the steps do, and call no step safe unless a section says so.
+- **C4 result: no detectable effect, so it is not kept.** v3 + C4 had 3 of 30 overall
+  passes, and D1 to D6 failures of 16, 22, 10, 8, 2 and 10. Against the single v3 run
+  (19 D2 failures), 22 is inside the noise band. D2 is not measurable with this grader
+  (below).
+  - The candidate is kept as `runs/development-v4-a/prompt.md`.
+  - `prompts/generator-v4.md` is removed.
+  - A second v3 run, `development-v3-d`, gives later candidates two v3 draws to compare
+    with.
+- **Limit of the stand-in grader (correction).** The assistant said it would call the
+  labeled round once the grader showed about 17 of 20. That rule is withdrawn, because
+  the grader cannot show it.
+  - On `v2-blind-1` it passes a dimension Chad passed in D1 15/19, D2 11/22, D3 27/31,
+    D4 26/29, D5 14/14 and D6 22/27 of cases.
+  - Taken together, an item Chad passes on all six would pass the grader only about a
+    quarter of the time. Of Chad's two full passes, it passed L-030 and failed L-006 on
+    D2.
+  - So its overall pass understates Chad's by a wide margin, and its D2 figures can
+    barely show an improvement.
+- **Slots resistant to these prompts.** The 30 development slots were graded under six
+  runs (v2 twice, C1, C2, C3, C4).
+  - 16 slots fail some dimension in every run, most often D2 (9 slots) and D1 (6). Part
+    of this is the grader's strictness, and part is the sections those slots were
+    offered.
+  - 9 slots passed overall in at least one run.
+
+Iteration-log records for the development rounds (these carry into the B10 iteration log):
+
+| Date | Change | Hypothesis | Before (v2, two runs) | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 27, 2026 | C1, one task from one section | Fewer D1 failures from mixed topics | Overall 3, 2; D1 14, 17; D6 5, 6 | Overall 1; D1 17; D6 13 | Dropped: tips lost their spare facts |
+| Nov 27, 2026 | C2, ask only what the section gives | Fewer D1 failures from invented parts | As above | Overall 1; D1 13; D6 12 | Dropped: D1 change within noise; D6 worse |
+| Nov 27, 2026 | C3, fixed setup and "This assumes" sentences | Fewer D5 failures | D5 11, 9 | Overall 3; D5 3; D6 8 | Kept as v3 |
+| Nov 27, 2026 | C4, read-only safety risk (on v3) | Fewer D2 failures | v3: D2 19 | Overall 3; D2 22 | Not kept: no detectable effect; D2 not measurable with this grader |
+
+- **Owner decisions (Chad, November 27, 2026).**
+  - On measuring D2 he chose "You label ~20 v3 dev items (Recommended)".
+    - A v3 development collection, `development-v3-coll-1`, is built with
+      `config/run.v3-devcoll.local.json` (git-ignored). It is v3, on the development
+      split, with seed 2028, so its slots are apart from the 30 test slots (seed 2027).
+    - A cohort is frozen from it.
+    - Chad labels a 20-item development assessment, `dev-v3-labels-1`, with the runbook
+      steps. These are development labels, and the last baseline round is untouched.
+    - They give a true measure of v3 on development items. They are also the basis for
+      retuning the stand-in grader on development items only.
+  - On a worked example he chose "Yes, try one example (Recommended)".
+    - One complete item becomes a single logged change under the keep rule.
+    - The item is one Chad passed on all six in `dev-v3-labels-1`. It comes from outside
+      the 30 test slots.
+- **Course reference (Chad, November 27, 2026).** Chad shared a course example prompt,
+  "the original prompt, incrementally modified for better results". He said: "Use this
+  as a reference, or incorporate it as needed."
+  - It is course material, so it is not committed, and its location is not recorded.
+  - It is an answering prompt, not a generator.
+  - The next candidates take three of its techniques:
+    - Every step comes from a quoted line ("If you cannot quote it, leave it out").
+    - Every step the docs give, in order, including the step that shows the result.
+    - Short worked examples built on invented documents.
+- **Queue, revised (assistant's call).**
+  - R1 = v3 plus the quote-grounded, complete-steps rule. It replaces C8 and targets D1
+    and D3.
+  - R2 = the last kept prompt plus one worked example, shown in the course prompt's
+    example style.
+    - Chad said: "Keep the example tied to a real label." So the example is a development
+      item from `dev-v3-labels-1` that Chad passed on all six, with its cited section. It
+      is not an invented one.
+    - R2 waits for his frozen labels.
+  - Each goes through the keep rule on the 30 test slots.
+- **Role change first (Chad, November 27, 2026).** Chad said: "I think one of the first
+  changes should be to the role. It should read, 'You are an AEC Modeling Specilist who
+  specialized in Bonzai for Blender. You write one help item for Bonsai in Blender: a
+  question a real user might ask in the category given in <category>, which the sections
+  in <documents> answer in full, and its answer.'"
+  - The candidate v4 = v3 plus that role sentence (`prompts/generator-v4.md`). It runs
+    before R1.
+  - The prompt text corrects three typos: "Specialist", "specializes" and "Bonsai".
+    "Bonzai" is the course example's invented name, and every other rule and the docs
+    name Bonsai. Chad may restore his spelling.
+  - Chad asked to review the prompt at a good pause point. The assistant pauses after the
+    role change and R1 are graded, and runs nothing new until he has reviewed it.
+- **R1 is Chad's rule (Chad, November 27, 2026).** Chad said: "I think we should have a
+  rule stating to only quote directly from the docs. If it's not in the docs answer with
+  a polite reply." R1 is that rule, built on the last kept prompt:
+  - A new rule, "Quote only directly from the docs". Every action, panel, menu path and
+    hotkey in a step comes from a quotable passage of a cited section, or is left out.
+    It gives every step in the section's order, through the result, and explains no
+    Blender basics from memory.
+  - v2's gap rule now says to state an uncovered part "politely", for example
+    "Unfortunately, the Bonsai documentation does not cover ...". Everything else in that
+    rule is unchanged: no first person, full steps for the covered parts, a kind of route.
+  - Known risk: Chad has failed D1 when a question asks for a part the answer then says
+    is not covered. The polite wording does not change that, so the question rule still
+    matters.
+- **v3 development collection ready; `dev-v3-labels-1` created.**
+  - `development-v3-coll-1` (v3, development split, seed 2028) is `ready` after two
+    batches. Batch 1 left `bonsai_modeling` at 9, under the minimum of 10.
+    - 139 of 140 initial attempts were valid, with 1 recovered on retry, 0 exhausted and
+      0 unknown outcomes.
+    - 122 items were retained: 27, 22, 24, 26 and 23 by category.
+  - Cohort `development-v3-cohort-1` (SHA-256 `b8076b9e…`) is frozen.
+  - The assessment was created with `assessment create --assessment-id dev-v3-labels-1
+    --cohort development-v3-cohort-1 --count 20 --seed 20261128`. It is a `development`
+    assessment with 1 source and 20 items, pinned to `bonsai-rubric-v1`. Only its blind
+    summary was read.
+  - The role-change candidate (`development-v4-b`) and a second complete v3 run
+    (`development-v3-e`) follow on the 30 test slots.
+- **Role change kept, as a borderline call (assistant's call; for Chad's review).**
+  - Both runs were 30 of 30 valid initially. Retained: 28 of 30 (role) and 26 of 30
+    (v3, run e).
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v3, run c | 3/30 | 14 | 19 | 10 | 7 | 3 | 8 |
+  | v3, run e | 3/30 | 10 | 21 | 10 | 7 | 1 | 5 |
+  | v3 + role | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+
+  - D3 failures halved (5, against 10 and 10). That is the one change beyond the noise
+    band.
+  - Overall pass is one lower (2 against 3), inside the 2-to-3 range v2 shows by chance.
+  - D2 is 23 against 19 and 21: +3 against their mean, but +4 against run c. D2 is the
+    dimension this grader barely measures.
+  - Read strictly against run c alone, it misses the "no worse" margin on D2.
+  - So it is kept as **v4 = v3 + role** (`prompts/generator-v4.md`), with the call
+    flagged for Chad.
+- **Current candidate: v5 = v4 + R1** (Chad's docs-only rule with the polite reply;
+  `prompts/generator-v5.md`), run as `development-v5-a`.
+- **R1 dropped.**
+  - The run was 30 of 30 valid initially, and 25 of 30 were retained. Answers grew to a
+    median of 137 words, and 1 of 30 used the polite reply.
+  - Against v4 it was worse on its own target and on tips:
+    - Overall pass 1/30, against 2/30.
+    - D3 failures 11, against 5.
+    - D6 failures 10, against 5.
+    - D1 13, D2 23, D4 9 and D5 4.
+  - The candidate is kept as `runs/development-v5-a/prompt.md`.
+  - `prompts/generator-v5.md` is removed.
+- **Paused for Chad's review (November 28, 2026, about 00:35).**
+  - The current best prompt is **v4 = v2 + C3 + role** (`prompts/generator-v4.md`).
+  - Nothing new runs until Chad has reviewed it.
+  - `dev-v3-labels-1` awaits his labels (0 of 20).
+  - Next in the queue: R2, the worked example from his labels. Then C6, C7 and C9.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 27, 2026 | Role: "AEC Modeling Specialist" (on v3) | Chad's change | v3 (runs c, e): overall 3, 3; D3 10, 10; D2 19, 21 | Overall 2; D3 5; D2 23 | Kept as v4 (borderline; flagged) |
+| Nov 28, 2026 | R1, docs-only steps and a polite gap reply (on v4) | Fewer D1 and D3 failures | v4: overall 2; D3 5; D6 5 | Overall 1; D3 11; D6 10 | Dropped |
+
+### November 28, 2026: v3 development labels (measured)
+
+- **Labels.** Chad labeled and froze `dev-v3-labels-1`: 20 development items from
+  generator v3, 0 unresolved, declared blind (frozen 18:35 UTC). After the freeze the
+  assistant read `key.json` to join labels to items. Every item's payload hash matches
+  its label.
+- **Result. v3 passes 6 of 20 overall (30%, 95% interval 11.9% to 54.3%).**
+  - This measures v3, not v4: the items predate the role change.
+  - It is a development result with seed 2028. It is not the assessed comparison, and it
+    is not paired with v2's 2 of 20 in `v2-blind-1` (another split and seed), so it is
+    not reported as an improvement over v2.
+
+  | v3, 20 development items | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Chad's failures | 10 | 3 | 3 | 5 | 1 | 4 |
+  | 95% interval of the pass rate | 27.2–72.8% | 62.1–96.8% | 62.1–96.8% | 50.9–91.3% | 75.1–99.9% | 56.3–94.3% |
+
+  - By category, `bonsai_project_setup` passed 0 of 4.
+  - The six full passes are L-004, L-007, L-013, L-015, L-016 and L-018.
+- **Stand-in grader against these labels (assistant's call; diagnostic only).** It is the
+  same instrument as before: 3 blind votes per item, rubric and item file only. Its
+  inputs were built by blind id, with no decision, note or arm.
+
+  | Stand-in vs Chad, 20 items | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Agreement | 18 | 9 | 14 | 16 | 17 | 16 |
+  | Passes Chad passed (TPR) | 9/10 | 6/17 | 12/17 | 13/15 | 17/19 | 12/16 |
+  | Fails Chad failed (TNR) | 9/10 | 3/3 | 2/3 | 3/5 | 0/1 | 4/4 |
+
+  - The grader passed 1 item overall, and Chad passed 6. Overall agreement is 15 of 20.
+  - It tracks D1 well. On D2 it fails 14 items where Chad fails 3, so D2 is not measured
+    by this grader, as noted on November 27.
+  - It is not retuned now. A retuned grader would have to regrade every paired run that
+    the keep rule compares against.
+- **Failure analysis (assistant's call; local only).** One analyst per failed item read
+  the item, the offered and cited sections, and Chad's decisions and notes. No note text
+  is recorded here or in any prompt.
+  - 2 of the 14 failed items (L-008 and L-017) were offered no section that supports a
+    passing item. The other 12 are judged prompt-fixable, so the ceiling on these 20 is
+    about 18. That is an estimate, not a measurement.
+  - The patterns, by items affected:
+    - 8 items: the question reaches past what the sections give, and the gap is filled
+      with a vague or generic step instead of the gap statement. This drives D1, and D4
+      in 4 of them.
+    - 5 items: tips repeat a step or widen a section's fact (D6, and D4 in one).
+    - 4 items: facts are overstated, such as a dropped hedge, an invented branch, a plain
+      Blender move on an IFC object, or a verdict the section does not give (D3).
+    - 3 items: `safety_info` names no lasting harm of the item's own steps (D2).
+    - 2 items: a professional referral is missing (D4).
+- **Owner decisions (Chad, November 28, 2026).**
+  - On the next change he chose "Gap-rule trigger (Recommended)". C6, R2 and the
+    `safety_info` risk definition follow, one at a time under the keep rule.
+  - On the base prompt he chose "v4, with role kept (Recommended)". The borderline role
+    keep stands, and R1 stays dropped.
+  - On the R2 example he chose "L-016 (Recommended)". It is a development item from
+    `ifc_data_and_materials` that he passed on all six. None of its cited sections is
+    offered in the 30 test slots, and one (a Blender Manual page) is offered in one
+    assessed slot of `corrected-v2-1`. That is a disclosed limit.
+- **Current candidate: v5 = v4 + the gap-rule trigger** (`prompts/generator-v5.md`,
+  SHA-256 `f640eb9c…`), to run as `development-v5-b` on the 30 test slots.
+  - One sentence is added to the gap rule. A section that only names, lists or defines a
+    tool, panel or option does not cover how to use it, and neither does a section that
+    never mentions the setup's model state. Such a part is treated as not covered, and no
+    step names an action without its controls, in order.
+  - Target: D1, and D4 from gaps filled with generic steps.
+  - Known risks: false gaps on covered parts, which would cut answers short (D1), and
+    gap statements turning into "Bonsai cannot" claims, which the rule already forbids.
+- **Gap-rule trigger dropped by the keep rule.** `development-v5-b` was 30 of 30 valid
+  initially, with 0 retries, 0 exhausted and 0 unknown outcomes. The gate retained 23 of
+  30: 5 dropped on verbatim quotes and 2 as near duplicates. It exited with code 1 on the
+  category-share check (`bonsai_modeling` 3 of 23), as earlier development batches did.
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v3, runs c and e | 3/30, 3/30 | 14, 10 | 19, 21 | 10, 10 | 7, 7 | 3, 1 | 8, 5 |
+  | v4 (run b) | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | v4 + gap trigger | 1/30 | 13 | 24 | 4 | 5 | 5 | 6 |
+
+  - Its target did not move: 13 D1 failures, against 14 for v4. Gap statements stayed at
+    2 of 30, as in v4.
+  - Overall pass dropped from 2 to 1, and D5 failures rose from 2 to 5.
+  - Leaving out D2, which this grader does not measure, 8 of 30 pass the other five
+    dimensions, against 12 for v4.
+  - The candidate is kept as `runs/development-v5-b/prompt.md` (`f640eb9c…`).
+- **Current candidate: v5 = v4 + C6** (`prompts/generator-v5.md`, `2e2b7c26…`), to run
+  as `development-v5-c`. The tips rule is replaced in place: each tip rests on a fact from
+  a cited section that the answer, steps and `safety_info` do not already use, stated no
+  more broadly than the section states it. If there is no such fact, the tip says when to
+  use the steps or what to watch for, from the sections' facts only.
+- **`development-v5-c` stopped (November 28, 2026, about 15:02 EST).** The Claude Code
+  session ended while the run was generating. It recorded 29 request starts and 28
+  completed attempts, so 1 start has an unknown outcome. Both ledger tails are whole
+  records, and `.generation.lock` (written 19:29:49 UTC) remains, so resume refuses the
+  run. Following the November 26 precedent, it was inspected and is kept unchanged under
+  `runs/`, never resumed, repaired or counted. The same C6 prompt and config run as
+  `development-v5-d` (assistant's call, under the standing go-ahead for development runs).
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | Gap-rule trigger (on v4) | Fewer D1 and D4 failures from vague gap steps | v4: overall 2; D1 14; D4 8; D5 2 | Overall 1; D1 13; D4 5; D5 5 | Dropped: D1 unchanged, overall and D5 worse |
+
+- **C6 dropped by the keep rule.** `development-v5-d` was 29 of 30 valid initially, with 1
+  recovered on retry, 0 exhausted and 0 unknown outcomes. The gate retained 27 of 30: 1
+  dropped on verbatim quotes, 1 on a tip copying a step and 1 as a near duplicate. It
+  exited with code 1 on the category-share check (`ifc_data_and_materials` 4 of 27).
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (run b) | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | v4 + C6 | 2/30 | 14 | 24 | 6 | 2 | 2 | 15 |
+
+  - Its target got worse: D6 failures rose from 5 to 15, with 11 slots going from pass to
+    fail. The graders' reasons are mostly a tip that repeats a step or the answer. With a
+    narrow cited section, the facts the tip may use are the ones the steps already use.
+  - D4 failures fell from 8 to 2 (6 slots to pass, none to fail), beyond the noise band:
+    tips no longer widened a section's claims. This is recorded for a later, narrower
+    change; it does not keep C6.
+  - Leaving out D2, 7 of 30 pass the other five dimensions, against 12 for v4.
+  - The candidate is kept as `runs/development-v5-d/prompt.md` (`2e2b7c26…`).
+- **Current candidate: v5 = v4 + R2** (`prompts/generator-v5.md`, `4ef92957…`), to run as
+  `development-v5-e`. One `<example>` block is added after `<output_format>`, so the input
+  still comes last. It holds L-016 as Chad labeled it: its category, setup, the full text
+  of its three cited sections and its reply, unchanged. A short line says it shows shape
+  and level of detail only, and that the item is written from the offered sections, never
+  about the example's topic. None of its cited sections is offered in the 30 test slots.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | C6, tips from an unused cited fact (on v4) | Fewer D6 failures | v4: overall 2; D6 5; D4 8 | Overall 2; D6 15; D4 2 | Dropped: D6 worse; D4 gain noted |
+
+- **R2 dropped by the keep rule.** `development-v5-e` was 30 of 30 valid initially, with
+  0 retries, 0 exhausted and 0 unknown outcomes. The gate retained 27 of 30 (3 dropped on
+  verbatim quotes) and exited with code 1 on the category-share check (`bonsai_modeling`
+  4 of 27). Items did not copy the example's topic: 7 of 30 mention voids, as in v4. But
+  9 of 30 name the Outliner, against 3 in v4, which suggests its first step was copied.
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (run b) | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | v4 + R2 | 6/30 | 18 | 17 | 8 | 9 | 2 | 10 |
+
+  - Overall pass rose to 6, beyond the 2-to-3 band. The rise comes from D2 (8 slots to
+    pass, 2 to fail), the dimension this grader does not measure against Chad.
+  - D1 failures rose by 4 and D6 by 5, both past the margin of 3. D1 is the dimension the
+    grader tracks best (18 of 20 against Chad).
+  - Leaving out D2, 9 of 30 pass the other five dimensions, against 12 for v4.
+  - The candidate is kept as `runs/development-v5-e/prompt.md` (`4ef92957…`).
+  - `prompts/generator-v5.md` is removed; v4 stays the current best.
+- **Paused for Chad's direction.** The gap-rule trigger, C6 and R2 are dropped. The last
+  queued change, the `safety_info` risk definition, targets D2, which Chad failed on only 3
+  of 20 v3 items and which this grader cannot measure.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | R2, one worked example (L-016, on v4) | Better items in every dimension | v4: overall 2; D1 14; D2 23; D6 5 | Overall 6; D1 18; D2 17; D6 10 | Dropped: D1 and D6 past the margin |
+
+- **Owner decision (Chad, November 28, 2026).** He chose "Narrow C6: scope only
+  (Recommended)".
+- **Current candidate: v5 = v4 + C6 scope clause** (`prompts/generator-v5.md`, `d014bc7c…`), to run as
+  `development-v5-f`. v4's tips rule is kept as it is, and one sentence is added to it: a
+  tip states its fact no more broadly than its section states it, keeping conditions and
+  hedges. Target: D4, which fell from 8 to 2 failures under C6. The part of C6 that raised
+  D6 failures (tips only from facts the steps do not use) is left out.
+- **C6 scope clause dropped by the keep rule.** `development-v5-f` was 30 of 30 valid
+  initially, with 0 retries, 0 exhausted and 0 unknown outcomes. The gate retained 28 of 30
+  (1 dropped on verbatim quotes, 1 as a near duplicate) and exited with code 1 on the
+  category-share check.
+
+  | 30 development slots | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (run b) | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | v4 + C6 scope clause | 2/30 | 13 | 22 | 9 | 7 | 1 | 14 |
+
+  - Its target did not move: D4 7 against 8, inside the noise band. C6's D4 gain did not
+    come from this clause alone.
+  - D6 failures rose from 5 to 14 (11 slots to fail), and D3 by 4.
+  - Leaving out D2, 9 of 30 pass the other five dimensions, against 12 for v4.
+  - The candidate is kept as `runs/development-v5-f/prompt.md` (`d014bc7c…`), and
+    `prompts/generator-v5.md` is removed. v4 stays the last kept prompt.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | C6 scope clause only (on v4) | Fewer D4 failures | v4: overall 2; D4 8; D6 5 | Overall 2; D4 7; D6 14 | Dropped: D4 within noise; D6 worse |
+
+### November 28, 2026: is the cap the model or the offered sections?
+
+- **Chad's concern (November 28, 2026).** Chad said: "I'm worried that a small model simply
+  has not been trained on this type of data and there's no way it's going to get more
+  accurate and that the only way to get it more accurate is a RAG based solution."
+- **Framing.** The generator does not draw on trained Bonsai knowledge: every item is
+  written from the pinned sections it is offered, and the prompt forbids facts from
+  memory. What it lacks is selection matched to one task. The sampler offers sections at
+  random, often from different tasks.
+- **Slot evidence (assistant's analysis; stand-in grader, D1 only).** It covers the 12
+  graded prompt versions on the same 30 test slots (v2 twice, C1, C2, v3 twice, C4, v4,
+  R1, the gap-rule trigger, C6 and R2).
+  - D1 failures stay with the slot, not the prompt. 10 slots fail D1 in at least 9 of the
+    12 versions, and 4 fail in all 12. 11 slots fail in at most 3.
+  - Across slots, the variance of the failure count is 16.5, against about 3.0 if a
+    slot's failures were independent of the slot. D3, D4 and D6 show the same pattern
+    (12.3, 8.6 and 8.4, against about 2.1 to 2.5).
+  - Every slot that rarely fails was offered a step-by-step guide section, such as the
+    door, window, opening or material-assignment guides. With those, the same Qwen model
+    passes D1 in 11 or 12 of 12 versions.
+  - The slots that fail most were offered short reference entries, introductions or
+    hotkey fragments, often from different tasks. 4 of the 10 are `bonsai_project_setup`,
+    the category Chad passed 0 of 4 times in `dev-v3-labels-1`.
+  - The model's own rule-following is a smaller, real limit: the gap-rule trigger left gap
+    statements at 2 of 30.
+  - What a retrieval change would mean: `sampler.py` is frozen until the Phase B
+    comparison, and Phase B is one prompt change. A retrieval change is therefore a plan
+    amendment that only Chad can make, with a baseline regenerated under the same sampler.
+- **Owner decision (Chad, November 28, 2026).** He chose "Stronger-model check
+  (Recommended)".
+  - This authorizes one diagnostic with a hosted generator. Claude subagents write the 30
+    test slots from the exact v4 prompts Qwen received in `development-v4-b`: the same
+    category, setup and offered sections.
+  - The same stand-in grader grades them. The generator and grader are the same model
+    family, so only per-slot D1 is read, not overall pass.
+  - It is diagnostic only. Nothing is written under `runs/`, nothing is counted, and it is
+    never model evidence, labels, judge evidence or calibration. Only the public pinned
+    doc sections, setups and prompt are sent; no human rating or note is.
+  - The question it answers: if the strong model also fails D1 on the hard slots, the
+    offered sections are the cap.
+- **Stronger-model check: result (diagnostic only).** Claude subagents wrote all 30 test
+  slots from the exact v4 prompts. Every cited id was an offered section, and 5 of 90
+  quotes were not verbatim. The same stand-in grader graded them, 3 votes per item.
+
+  | 30 development slots, v4 prompt | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Qwen (`development-v4-b`) | 2/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | Strong model (diagnostic) | 17/30 | 10 | 7 | 1 | 1 | 0 | 5 |
+
+  - By Qwen's D1 record over the 12 versions:
+    - On the 10 hard slots the strong model passes D1 on 4 and fails on 6, including all
+      4 slots Qwen failed in every version. 4 of the 6 are `bonsai_project_setup` or
+      `files_versions_troubleshooting` slots offered reference entries or introductions.
+    - On the 9 middle slots it passes D1 on 8.
+    - On the 11 easy slots it passes D1 on 8.
+  - Reading (assistant's call):
+    - Both causes are real. With the same prompt and sections, the stronger model lifts
+      every dimension except D1 and D6 by a wide margin.
+    - On about 6 of 30 slots, the offered sections cap D1 even for the stronger model.
+      With random selection, overall pass is bounded near 80% even with a perfect writer.
+  - Limits:
+    - The writer and the grader are the same model family, which likely favours the
+      strong model's items. Overall figures are not comparable, and only the per-slot D1
+      pattern is read.
+    - It is one draw on 30 slots.
+- **Owner decision (Chad, November 28, 2026).** Asked how to proceed, he chose "Both, one
+  plan". One amendment covers retrieval and a model change, in stages:
+  - First, retrieval: task-matched section selection, measured on development slots with
+    Qwen.
+  - Then a model swap, only if Qwen still falls short.
+  - The assistant drafts the plan for his review. No code changes, and no run beyond the
+    standing development go-ahead, until he approves it. The plan amendment is recorded
+    here in his words when he does.
+
+### November 28, 2026: retrieval amendment (Chad's decision)
+
+- **Approval (Chad, November 28, 2026, 17:01 EST).** Chad said: "Approve the plan with your
+  recommendations on A through E". The plan is
+  [`docs/superpowers/plans/2026-11-28-task-matched-retrieval.md`](superpowers/plans/2026-11-28-task-matched-retrieval.md).
+- **What he chose (the plan's recommendations):**
+  - **A. Scope.** Task-matched section selection (`task-v1`), and the Stage-2 model if
+    one is adopted, become part of the corrected pipeline.
+    - This departs from plan §7 Step 6 and the `AGENTS.md` line "Phase B is one targeted,
+      pre-registered change to that prompt".
+    - It supersedes "Prompt only (Recommended)" (November 27) and the B5 gate-freeze call,
+      as far as section selection goes.
+    - No threshold or criterion changes.
+    - `sampler.py`, `gate.py`, `checks.py`, the quote and lexicon rules and the fixture
+      slice stay unchanged, so `test_gate_freeze` stays as pinned.
+  - **B. Baseline.** A v1.1 baseline is regenerated under the final selector (and model),
+    so the assessed arms differ by the prompt only. If baseline failure falls below 15%,
+    it is reported honestly and never planted.
+  - **C. Judge.** When the assessed round is near, judge v2's frozen identity is
+    re-frozen, in a dated entry, under the new code. Its prompt, config and examples stay
+    the same, and it gets its own short plan. Reports still say Phase A was not met.
+  - **D. Stage-2 trigger.** Chad labels 20 development items made with `task-v1` and the
+    current best prompt. If fewer than 16 of 20 pass overall, Stage 2 runs. The stand-in
+    grader never sets the trigger.
+  - **E. Stage-2 model.** A larger non-Llama local model, which Chad chooses, downloads
+    and starts, and which runs from config only. A Llama-family generator is ruled out,
+    because it would collide with the judge's same-model refusal. The hosted generator
+    stays refused.
+- **Effect on earlier evidence.** All earlier runs, collections, cohorts, labels and judge
+  runs stay unchanged and are reported as measured. Phase A remains not met.
+- **Next.** The independent plan review is applied first. Then come Tasks 1 to 4 and the
+  Stage 1 development runs, under the standing development go-ahead. Every assessed
+  collection, labeled round and judge run still needs Chad's explicit go-ahead.
+- **Change of direction for the model (Chad, November 28, 2026, 17:08 to 17:10 EST).**
+  Chad said: "I have different suggestion. What if instead of Qwen... We use Sonnet vs Opus
+  or ChatGPT Sol vs Opus? Then iterate with prompt engineering on the strong model?" Asked
+  for the pairing, he chose "GPT generator, Opus judge (Recommended)".
+  - This replaces decisions C (judge) and E (Stage-2 model) above. The generator becomes a
+    hosted OpenAI model, and the judge becomes a hosted Claude Opus model. Prompt
+    engineering continues on the strong generator.
+  - Tasks 1 to 4 (task-matched retrieval) stand. The strong model still failed D1 on 6 of
+    the 10 hard slots with random sections.
+  - The assistant writes a hosted-path plan before anything hosted runs. That plan needs
+    Chad's approval, and his authorization with an enforced cost cap, per the
+    `AGENTS.md` Models rule. It covers:
+    - the exact model ids (the OpenAI model is still to be confirmed by Chad);
+    - an enforced cost cap and API keys from environment variables;
+    - recording a provider model id where a local model file hash is required today;
+    - a judge prompt that carries no human ratings: judge v2's labeled examples hold
+      Chad's decisions, and `AGENTS.md` says never to send human ratings to a hosted
+      service;
+    - a new Phase A for the new judge on the existing frozen labels, which needs code and
+      a dated decision on the per-assessment budget and selection rules;
+    - a baseline regenerated with the same generator (decision B).
+  - **Generator model (Chad, November 28, 2026, 17:14 EST).** Chad said: "The weaker GPT
+    model is GPT 5.6 Sol on Medium reasoning." This is recorded as owner-reported. The
+    exact API model id and reasoning setting are confirmed against the provider's model
+    list in the hosted-path plan, before any config names them.
+  - **Subscription (Chad, 17:11 EST).** Chad said: "I have a GPT subscription, if we can
+    use that." The assistant's understanding, still to be checked in the hosted-path plan,
+    is that a ChatGPT subscription and API usage are billed separately. The pipeline needs
+    an API key, read from an environment variable.
+
+### November 28, 2026: `task-v1` built (Tasks 1 to 4; assistant's calls)
+
+- **Review applied first.** An independent review of the plan (code feasibility and rules)
+  was run before any code. The plan's "Review fixes" section lists what changed.
+- **What was built (uncommitted; no commit without Chad's word):**
+  - `RunConfig.selector` (`random-v1` by default, or `task-v1`), part of `public_settings`
+    and the run identity.
+  - `src/bonsai_help/retrieval.py`, with `select_task_sections`, `select_sections`,
+    `plan_ranks`, `step_lines` and `tier_of`.
+  - `generate._plan` dispatches on the selector. `retrieval` is added to
+    `judge.FROZEN_JUDGE_MODULES`, and `selector` to the collection report's settings.
+  - `sampler.py`, `gate.py` and `checks.py` are byte-identical, and `test_gate_freeze`
+    passes.
+  - `AGENTS.md`, `README.md` and the plan's §7 Step 1 and Step 6 carry the amendment.
+- **Assistant's calls:**
+  - **Numbered steps only.** A procedure is a section with at least 3 numbered step lines
+    (`1.`, `2)`, `#.`). Bullets are not counted, because the review showed that bullet
+    lists in these docs are mostly reference entries.
+  - **Rotation through the whole pool.** The anchor order is: numbered procedures first,
+    then sections of at least 80 words, then the rest, each tier shuffled per category and
+    version line. A slot takes its rank in that order.
+    - The plan had rotated within one tier. But `bonsai_project_setup`,
+      `files_versions_troubleshooting` and `model_exploration` have only 0 to 3 numbered
+      procedures on a version line, against 6 to 8 slots each in a 70-slot batch.
+      Repeating them would offer the same sets again to the near-duplicate gate.
+    - On the 70 development slots with seed 2027, there are 70 distinct offered sets, and
+      40 of them have a numbered procedure as their anchor.
+  - **Tests.** The selector's tests were written after its first draft, out of TDD order.
+    To check that they bite, seven deliberate mutations of `retrieval.py` were run (the
+    Manual score filter, the tier order, the same-page rule, the nearest-companion rule,
+    the rotation, the Manual budget and the step pattern). Each one failed at least one
+    test, and the original passes.
+- **Tests run here.** Because the local servers are loaded, only the affected files were
+  run, per the November 26 rule: `test_retrieval`, `test_sampler`, `test_gate_freeze`,
+  `test_config`, `test_generation`, `test_collection`, `test_collection_report` and
+  `test_judge`. 385 passed. Ruff check, ruff format and `uv lock --check` pass. The full
+  suite is still to run with no local model loaded.
+- **Consequence, as planned:** `judge --frozen-judge b8-judge-v2` now refuses on the
+  `generate` and `retrieval` modules. The hosted-judge plan replaces that judge.
+
+### November 28, 2026: hosted endpoint (Chad's decision)
+
+- **Key source (Chad, 17:23 EST).** Chad named an environment file outside the repository
+  that holds an OpenAI key and an OpenRouter key. Its location is not recorded here.
+  - The assistant listed only the variable names, never a value: `AIA_GPT` and
+    `OPENROUTER_API_KEY`.
+  - As the credential rules require, the pipeline never loads the file. A run is started
+    with the variable set in its environment, and a config names only the variable.
+- **Endpoint (Chad).** Asked which keys and endpoints to use, he chose "OpenRouter for both
+  (Recommended)". The GPT generator and the Opus judge both go through OpenRouter's
+  OpenAI-compatible endpoint, with `OPENROUTER_API_KEY`.
+  - Still to be settled in the hosted-path plan, before any hosted call:
+    - the exact OpenRouter model ids for both models, and their availability;
+    - the code's enforced cost cap;
+    - whether a key-level credit limit exists to back that cap up.
+  - Nothing hosted runs until Chad approves that plan and authorizes a cost cap.
+- **Candidate models (Chad, 17:25 EST).** Chad said: "If you want to use a truly weaker
+  model we could use GPT 6 Luna".
+  - The assistant checked OpenRouter's public model list (no key, nothing about the user or
+    the project sent). It lists `openai/gpt-5.6-sol` ($4.00 / $20.00 per million input /
+    output tokens), `openai/gpt-6-luna` ($0.10 / $0.50) and `anthropic/claude-opus-5.5`
+    ($4.00 / $20.00), all with a reasoning setting.
+  - None of the three takes a temperature parameter. `anthropic/claude-opus-4.6` ($5.00 /
+    $25.00) does.
+  - So the rule that the judge runs at a lower temperature than the generator, which the
+    code enforces, cannot be met as written. The hosted-path plan puts that choice to
+    Chad: Opus 4.6 as the judge, or a dated amendment that uses reasoning effort instead.
+- **Owner decision (Chad).** On the generator he chose "Measure both first
+  (Recommended)".
+  - A development diagnostic comes first: Sol and Luna each write the 30 test slots with
+    v1.1 and with v4, graded blind by the stand-in grader.
+  - The pick is the model whose v1.1 baseline fails at least 15% and whose best prompt
+    still has room to reach 80%. The cost estimate is about $6, under the plan's enforced
+    cap.
+  - It runs only after the hosted-path plan is approved.
+
+### November 28, 2026: hosted diagnostic (Chad's decision)
+
+- **Approval (Chad, November 28, 2026).** Asked to approve the hosted-path plan and its
+  caps, Chad chose "Approve: $5/$1 per run, $15 total (Recommended)". The plan is
+  [`docs/superpowers/plans/2026-11-28-hosted-generator-diagnostic.md`](superpowers/plans/2026-11-28-hosted-generator-diagnostic.md).
+  - H1:
+    - per-run caps of $5 for GPT 5.6 Sol and $1 for GPT 6 Luna, and a $15 total cap across
+      all hosted spend ledgers, enforced in code;
+    - the authorization string is "Chad 2026-11-28 hosted diagnostic".
+  - H2: both models run at `medium` reasoning effort.
+  - H3: hosted configs send no temperature. The judge temperature rule is settled in the
+    judge plan.
+  - H4: hosted runs are development-only until a later plan.
+  - H5: a key-level credit limit on OpenRouter is optional and is Chad's own action.
+  - This authorizes the hosted path under `AGENTS.md`'s Models rule, for these runs only:
+    `hosted: true`, the OpenRouter endpoint, an enforced cost cap and no human ratings
+    sent.
+
+### November 28, 2026: hosted path built (Tasks H1 to H4); retrieval review applied (assistant's calls)
+
+- **Code review of `task-v1` (independent reviewer).** It found 0 blockers, 1 important
+  issue and 7 minor ones. The minor ones are fixed:
+  - the empty-pool message now names the source id, as the sampler's does;
+  - the distinct-sets test compares unordered sets;
+  - the rank, companion and Manual-pool tests assert their preconditions;
+  - a Manual tie-break test is added;
+  - the module-level plan became a fixture;
+  - two stale plan lines are corrected.
+- **The important issue is deferred, and disclosed.** Within one run, `task-v1` offers
+  distinct sets (70 of 70). But each batch of a multi-batch collection restarts the
+  rotation, so batch 2 repeats about 39 to 44 of batch 1's 70 sets, and batch 3 about 51
+  to 54 of the earlier ones. The random selector repeats none.
+  - It does not affect single-run development diagnostics.
+  - Before any multi-batch `task-v1` collection, the Stage 3 pre-registration settles it:
+    carry the rotation across batches, or pre-register single-batch collections and
+    report the overlap.
+- **OpenRouter documentation check (before relying on it).**
+  - `reasoning: {effort}` is the request field.
+  - `usage: {include: true}` is deprecated and has no effect, because usage comes in
+    every response. It is not sent.
+  - `usage.cost` is given in credits, so the ledger never trusts it alone. It charges the
+    larger of `usage.cost` and the reported tokens at the listed prices, and the worst
+    case without usage.
+  - Reasoning tokens count against `max_tokens`.
+  - An unsupported parameter is ignored. No temperature is sent anyway.
+  - A key can carry a dollar limit, and OpenRouter refuses requests past it with 403
+    (H5, Chad's own action).
+- **What was built (uncommitted):**
+  - `RunConfig`: the authorized hosted path, with `HOSTED_ENDPOINTS`, `HOSTED_REQUIRED`,
+    `reasoning_effort`, the two caps, the listed prices and `temperature: null`. Every
+    other hosted config is refused with exit 2. Hosted judges stay refused.
+  - `model_client`: hosted requests send no temperature, add `reasoning.effort`, and send
+    no attribution headers.
+  - `hosted.py`: `CappedClient` and the spend ledger
+    (`<artifact_root>/hosted-spend/<id>.jsonl`), with `CostCapReached`.
+  - `generate.run_slot` calls the client's preflight before it records a start. In the
+    CLI, `generate` and `collect` wrap hosted clients, and `CostCapReached` exits 4.
+  - `README.md` documents the path, the ledger and exit 4.
+- **Tests.**
+  - New tests cover config refusals, request shape, reservation and settlement, a
+    worst-case charge without usage, the run and total caps, refusal before the start
+    record, a ledger with no text or key, and the CLI exit codes.
+  - Two deliberate mutations, removing the CLI wrapping and removing the preflight, each
+    failed tests.
+  - With the local servers loaded, 557 tests across the 12 affected files pass. Ruff,
+    format and `uv lock --check` pass.
+  - The full suite is still to run with no local model loaded.
+- **Security review of the hosted path (independent reviewer; assistant's calls on the
+  fixes).** It found 0 critical issues, 1 high, 1 medium and 5 low. All are fixed except
+  low finding 7, which is disclosed below.
+  - **High: the hosted key was sent to the embedding server.** With no embedding key source
+    of its own, the embedding client reused the OpenRouter key, so `gate` and `collect`
+    would have sent it to the local embedding server, possibly over plain HTTP.
+    - Fix: a hosted config must name its own embedding key source, a different variable
+      or a key file.
+    - At runtime, the CLI also refuses an embedding key equal to the hosted key.
+  - **Medium: the caps were whatever the config said.** Chad's limits are now pinned in
+    code (`config.HOSTED_AUTHORIZATION`, `HOSTED_MODELS`, `HOSTED_MAX_TOTAL_USD`):
+    - only his authorization string, and only Sol and Luna;
+    - run caps at most $5 and $1, and a total at most $15;
+    - prices at least the listed ones;
+    - `artifact_root` fixed at `runs/`, so the total cap sees every ledger.
+    - The OpenRouter key-level limit (H5) stays the only backstop that does not depend on
+      this code.
+  - **The five low findings:**
+    - Two concurrent runs could both reserve past the total cap. A file lock now holds
+      the check and the append together.
+    - The SDK reads `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` from
+      the environment and sends them as headers. A hosted config is refused while any of
+      them is set.
+    - Implausible or overflowing usage could crash after the request was sent, or freeze
+      all hosted spend. It is now settled at the worst case without raising.
+    - A torn or foreign ledger line gave a traceback. It is now a named error to inspect.
+    - A stale reservation could skip the cap check. One reservation now backs exactly one
+      request, bound by a hash of its messages, and a raising call leaves its
+      reservation counted at the worst case.
+  - **Residual risks, accepted and disclosed:**
+    - Finding 7: the run cap is keyed by the ledger name, a run id or a collection id. A
+      batch run directly by its own id would open a fresh run ledger. The total cap still
+      holds, and the diagnostic uses `generate` only.
+    - Reasoning tokens bound by `max_tokens` follows OpenRouter's documentation and is not
+      verified for each provider behind it. Settlement records the true charge after the
+      fact.
+    - The input estimate now adds 4,000 characters of overhead.
+  - Every fix has its tests: config refusals, the embedding key in `gate`, implausible
+    usage, ledger refusals, one reservation per request, a raising call, and the lock.
+    258 tests pass in the config, client, hosted and CLI files.
+
+### November 28, 2026: hosted diagnostic runs started (Chad: "Start the hosted runs now, in parallel")
+
+- **Configs (git-ignored):** `config/run.hosted-{sol,luna}-{v1-1,v4}.local.json`.
+  - Each is v4's development config with: OpenRouter, `OPENROUTER_API_KEY`, the local
+    embedding key file, `temperature: null`, `reasoning_effort: medium`,
+    `max_tokens: 6000`, `selector: task-v1`, seed 2027, and the pinned authorization and
+    caps ($5 Sol, $1 Luna, $15 total).
+  - **Purpose `smoke` (assistant's call).** Generation requires a model file hash for
+    `baseline` and `corrected`, and a hosted model has none. `smoke` also states what these
+    runs are: diagnostics, never measured evidence.
+  - `prompt_variant` is `baseline` for v1.1 and `corrected` for v4.
+  - The key is exported from Chad's environment file only inside each command's shell,
+    one variable only. Its value is never printed or stored.
+- **API check first:** `development-hosted-luna-smoke`, 5 slots, with the Luna v4 config.
+  5 of 5 were valid initially. The spend ledger charged $0.0057 on reported usage, with
+  1,189 to 1,819 output tokens per item.
+- **The four runs:** `development-hosted-sol-v1-1`, `-sol-v4`, `-luna-v1-1` and
+  `-luna-v4`, 30 slots each, run in parallel, each then gated. Stage 1's Qwen runs continue
+  alongside them.
+
+### November 28, 2026: hosted diagnostic results (stand-in grader; diagnostic only)
+
+- **Runs.** All four were 30 of 30 valid initially, with 0 retries, 0 exhausted and 0
+  unknown outcomes.
+  - Gate retention: Sol v1.1 29, Sol v4 29, Luna v1.1 28 and Luna v4 30. Three gates
+    exited with code 1 on the category-share check.
+  - Spend by the ledger: $0.99, $1.47, $0.03 and $0.04. With the 5-slot API check, all
+    hosted spend is $2.53 of the $15 cap.
+- **Stand-in grades.** These are 3 blind votes per item with the same instrument as every
+  earlier round. The writers are GPT models and the grader is Claude.
+
+  | 30 development slots | Selector | Overall pass | Without D2 | D1 | D2 | D3 | D4 | D5 | D6 | D1 on 10 hard slots |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Qwen, v4 (`development-v4-b`) | random | 2/30 | 12/30 | 14 | 23 | 5 | 8 | 2 | 5 | 1/10 |
+  | Qwen, v4 (`development-v4-task-a`) | task-v1 | 1/30 | 7/30 | 13 | 23 | 7 | 8 | 3 | 7 | 5/10 |
+  | Sol, v1.1 | task-v1 | 1/30 | 2/30 | 12 | 14 | 9 | 2 | 23 | 8 | 5/10 |
+  | Sol, v4 | task-v1 | **13/30** | **21/30** | 3 | 12 | 1 | 2 | 1 | 4 | 10/10 |
+  | Luna, v1.1 | task-v1 | 1/30 | 2/30 | 8 | 15 | 7 | 5 | 27 | 11 | 8/10 |
+  | Luna, v4 | task-v1 | 8/30 | 14/30 | 5 | 11 | 1 | 1 | 0 | 14 | 9/10 |
+  | Claude, v4 (November 28 check) | random | 17/30 | 19/30 | 10 | 7 | 1 | 1 | 0 | 5 | 5/10 |
+
+  The dimension columns are failures.
+- **Reading (assistant's call):**
+  - Under the choice rule Chad set, both v1.1 baselines fail overall on 29 of 30. That is
+    far above 15%, and most of it is D5, because v1.1 has no setup sentence.
+  - Sol's v4 run passes the most. Sol is recommended.
+  - Sol with v4 and `task-v1` fails D1 on only 3 slots, and passes D1 on all 10 hard
+    slots.
+  - **Limits:**
+    - "Hard slots" are slot ids, defined from runs with the random selector. Under
+      `task-v1` the same slots get other sections, so part of that gain is the selector's.
+    - The stand-in grader passed only about a quarter of the items Chad passed on
+      `v2-blind-1`, and it does not measure D2. These figures rank the models; they do not
+      predict Chad's labels.
+    - It is one draw per configuration.
+- **Stage 1 (Qwen with `task-v1`).** Run a gives D1 13 against 14, which is inside the noise
+  band, and overall 1 of 30. Run b is still generating, and the keep rule waits for it.
+
+### November 28, 2026: Sol adopted; development labels next (Chad's decision)
+
+- **Owner decision (Chad, November 28, 2026).** He chose "Sol; label 20 dev items
+  (Recommended)".
+  - GPT 5.6 Sol (`openai/gpt-5.6-sol`, medium reasoning) is the generator going forward.
+  - The next step is a true measure of Sol with v4 and `task-v1`, from 20 development
+    items Chad labels with the runbook steps.
+- **Hosted model identity (assistant's call).** A labeled round needs purpose `corrected`.
+  Generation required a model file hash for that purpose, and a hosted model has none.
+  - `generate.check_assessed` now accepts a hosted config whose `model_identity` equals
+    the provider model id.
+  - Each attempt is already refused unless the provider reports that same model id
+    (`ModelIdentityMismatch`).
+  - Hosted runs stay development-only by the config rule. The assessed split still needs
+    the later plan.
+  - Test: `test_hosted_development_labels_need_only_the_provider_model_id`.
+- **The collection:** `development-sol-coll-1`, with `config/run.hosted-sol-devcoll.local.json`
+  (git-ignored). That is the Sol v4 config with purpose `corrected` and seed 2029, so its
+  slots are apart from the 30 test slots (seed 2027) and from `development-v3-coll-1`
+  (seed 2028).
+  - It is one batch of 70 slots (`--max-batches 1`), which avoids the cross-batch overlap
+    under `task-v1` found by the review.
+  - Its spend is capped at $5 in its own ledger.
+  - A cohort and a 20-item development assessment follow if it is ready (at least 50
+    retained and at least 10 per category). Only the blind summary is read.
+- **`development-sol-coll-1` ready.** It is one batch of 70 slots, with 59 retained, at
+  least 10 per category. Its ledger spend is $3.32, and all hosted spend is $5.85 of the
+  $15 cap.
+  - Cohort `development-sol-cohort-1` (SHA-256 `2db1321f…`) is frozen, with 10 per
+    category.
+  - The assessment was created with `assessment create --assessment-id dev-sol-labels-1
+    --cohort development-sol-cohort-1 --count 20 --seed 20261129`. It is a `development`
+    assessment with 1 source and 20 items, pinned to `bonsai-rubric-v1`. Only its blind
+    summary was read.
+  - The steps are in `docs/LABELING-RUNBOOK.md`.
+
+### November 28, 2026: Stage 1 result: `task-v1` with Qwen (keep rule)
+
+- `development-v4-task-a` and `-b` (Qwen, v4, `task-v1`, the 30 test slots) were both
+  complete and gated. Run b's gate dropped 5 items on verbatim quotes and 1 as a near
+  duplicate.
+
+  | 30 development slots, Qwen v4 | Overall pass | Without D2 | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | random selector (`development-v4-b`) | 2/30 | 12/30 | 14 | 23 | 5 | 8 | 2 | 5 |
+  | `task-v1`, run a | 1/30 | 7/30 | 13 | 23 | 7 | 8 | 3 | 7 |
+  | `task-v1`, run b | 4/30 | 11/30 | 15 | 24 | 5 | 7 | 1 | 7 |
+
+- **With Qwen, the keep rule's target is not met.** D1 failures were 13 and 15, against 14;
+  the rule needs at least 4 fewer in both runs. So the selector shows no D1 effect for
+  Qwen.
+- This does not undo the amendment (decision A, Chad's): the generator is now Sol. The
+  selector's own effect on Sol is untested, because the Sol runs all used `task-v1` and no
+  random-selector Sol control exists.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | `task-v1` section selector (Qwen, v4) | Fewer D1 failures | v4 random: D1 14; overall 2 | D1 13, 15; overall 1, 4 | No D1 effect for Qwen; the selector stays under the amendment, with its effect on Sol untested |
+
+### November 28, 2026: Sol development labels (measured)
+
+- **Labels.** Chad labeled and froze `dev-sol-labels-1`: 20 development items written by
+  GPT 5.6 Sol with v4 and `task-v1`, 0 unresolved, declared blind (frozen 01:26 UTC,
+  November 29). After the freeze the assistant read `key.json` to join labels to items.
+- **Result. Sol passes 10 of 20 overall (50%, 95% interval 27.2% to 72.8%).**
+  - It is a development result, with seed 2029. It is not paired with v3's 6 of 20 on Qwen
+    (another model, selector and seed), so it is not reported as a controlled improvement.
+
+  | Sol v4 `task-v1`, 20 development items | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Chad's failures | 3 | 3 | 1 | 2 | 0 | 4 |
+  | 95% interval of the pass rate | 62.1–96.8% | 62.1–96.8% | 75.1–99.9% | 68.3–98.8% | 83.2–100% | 56.3–94.3% |
+
+  - By category, the overall passes were:
+    - `files_versions_troubleshooting` 0 of 4;
+    - `bonsai_project_setup` 1 of 4;
+    - `bonsai_modeling`, `ifc_data_and_materials` and `model_exploration` 3 of 4 each.
+  - The target is at least 16 of 20.
+- Next: the stand-in grader's agreement with these labels, and a local-only failure
+  analysis (no note text recorded), to choose the next single prompt change on Sol.
+- **Stand-in grader against these labels (diagnostic only).**
+
+  | Stand-in vs Chad, 20 Sol items | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Agreement | 19 | 12 | 19 | 18 | 20 | 17 |
+  | Passes Chad passed (TPR) | 17/17 | 9/17 | 19/19 | 17/18 | 20/20 | 14/16 |
+  | Fails Chad failed (TNR) | 2/3 | 3/3 | 0/1 | 1/2 | – | 3/4 |
+
+  - On Sol's items it tracks Chad closely on every dimension except D2, where it fails 8
+    items he passed.
+  - Its overall pass is 3 of 20 against Chad's 10, and the gap is almost all D2.
+- **Failure analysis (assistant's call; local only, no note text recorded).**
+  - **Tips (4 items).** Each tip repeated something already in the item: the answer, the
+    question's premise, `safety_info`, or a hotkey already in the steps. In all 4, D6 is
+    the only failure.
+  - **Unstated support (3 items).** The question or answer relied on something no section
+    states: two features combined, a "where it ends up" section read as the action, or an
+    outside add-on said to work (D1, D3, D4).
+  - **Non-risks (3 items).** `safety_info` named something that is not a risk: a skipped
+    step, a method the steps do not use, or a pick that one click undoes (D2).
+  - **Section-capped (2 items),** L-008 and L-017. That is a selector issue, not a prompt
+    one.
+  - Estimated ceiling on these 20 with the prompt alone: 18. Without a tips fix: 14.
+- **Ranked next changes (on v4):**
+  1. Tips: a repeat is defined against the whole item, not just the steps, with a
+     fallback to another offered section on the same task.
+  2. Coverage: a "where it ends up" section, or two separately documented features, does
+     not cover an action.
+  3. `safety_info`: exclusions for things that are not risks.
+  4. A claim that an outside add-on works with the stated versions is a fact that needs a
+     section.
+
+### November 28, 2026: Sol iteration begins (Chad's decisions)
+
+- **Owner decisions (Chad, November 28, 2026).**
+  - On the next change he chose "Tips vs whole item (Recommended)".
+  - On the keep rule he chose "Grade without D2 (Recommended)". For Sol prompt changes on
+    the 30 test slots, the stand-in grader's D1 and D3 to D6, and its overall pass leaving
+    out D2, decide.
+    - The margins are unchanged: the target dimension must improve by more than 3, and no
+      other dimension may get more than 3 worse.
+    - D2 changes are judged from Chad's labels.
+  - On the budget he chose "Raise total to $40 (Recommended)".
+    `config.HOSTED_MAX_TOTAL_USD` goes from $15 to $40. Per-run caps stay $5 for Sol and
+    $1 for Luna.
+- **Candidate: v5 = v4 + the tips rule** (`prompts/generator-v5.md`, `e0222605…`). Only the
+  tips rule changes:
+  - A tip must say something found nowhere else in the item (question, answer, steps,
+    tools or safety), and a hotkey or route already named is not new.
+  - If the cited sections leave nothing new, the tip comes from a note, limit or detail in
+    another offered section on the same task, which is then cited.
+  - It differs from the dropped C6: the steps are not restricted, and only the tip is
+    checked against the finished item.
+- **Runs (Sol, `task-v1`, the 30 test slots, seed 2027):**
+  - `development-hosted-sol-v4-b`, a second v4 run for the noise band;
+  - `development-hosted-sol-v5-a`, the candidate.
+- **Both runs stopped on OpenRouter account credits (November 29, 01:37 UTC).**
+  - Starting about two minutes in, OpenRouter refused requests with HTTP 402: "This request
+    would exceed your available credits given your current in-flight requests", reason
+    `in_flight_budget_exhausted`. That is the account balance, not this code's caps.
+  - `development-hosted-sol-v4-b` is `incomplete`. 24 of 30 were valid initially and 2
+    were recovered on retry. 4 slots were exhausted after 402s, so 26 items remain.
+  - `development-hosted-sol-v5-a` was stopped by its own $5 run cap (exit 4) after 31
+    refused requests. It has 11 items.
+  - The ledger charges each refused request at its worst case, because it carries no usage
+    ($2.11 and $4.38). The usage-based charges are only $1.27 and $0.50.
+    - So the ledgers total $14.10, while the reported usage of every hosted run comes to
+      about $7.62.
+    - The rule worked as designed: no usage, worst-case charge. But it spent v5's cap on
+      requests the provider refused.
+  - Neither run is usable for the keep rule. Both are kept unchanged under `runs/`, never
+    resumed or repaired, and the comparison reruns under new ids once the account has
+    credits.
+- **Owner decision (Chad, November 28, 2026).** Asked how to charge a refused request, he
+  chose "$0 for 402/429 refusals (Recommended)".
+  - `hosted.REFUSED_CODES = (402, 429)`. A response whose body is an error with one of
+    these integer codes, and no usage, settles at $0 with basis `refused` and its status
+    code.
+  - Any other response without usage stays at its worst case: timeouts, transport
+    failures, 5xx, and a refusal whose code is not an integer.
+  - Tests: `test_a_refused_request_settles_at_zero` and `test_other_errors_stay_at_worst_case`.
+  - The existing ledgers are left unchanged. They overstate the spend, which is safe:
+    $14.10 counted against the $40 total.
+- **Waiting on:** Chad adding OpenRouter credits (his action). Then `development-hosted-sol-v4-c`
+  and `development-hosted-sol-v5-b` rerun the comparison.
+
+### November 28, 2026: Sol v5 (tips rule) dropped by the keep rule
+
+- The two reruns were both 30 of 30 valid initially, with 0 retries, 0 exhausted and 0
+  unknown outcomes.
+  - Their gates are not yet run: the local embedding server was down.
+  - Ledger spend was $1.40 each (all on reported usage). All hosted ledgers total $16.90
+    against the $40 cap, overstated by the earlier refusals.
+
+  | 30 test slots, Sol, `task-v1` | Overall pass | Without D2 | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4, run a | 13/30 | 21/30 | 3 | 12 | 1 | 2 | 1 | 4 |
+  | v4, run c | 15/30 | 20/30 | 5 | 10 | 1 | 2 | 0 | 3 |
+  | v5 (tips rule), run b | 11/30 | 19/30 | 6 | 13 | 2 | 2 | 0 | 5 |
+
+- **Dropped.** Its target D6 is 5 against 4 and 3, so it did not improve. The overall pass
+  without D2 is 19 against 21 and 20, and D1 is 6 against 3 and 5. The candidate is kept
+  as `runs/development-hosted-sol-v5-b/prompt.md` (`e0222605…`), and
+  `prompts/generator-v5.md` is removed.
+- **The instrument limits what the keep rule can see (assistant's reading).**
+  - With Sol on v4, the stand-in grader finds only 3 to 5 failures per dimension on the
+    30 test slots, outside D2. The two v4 runs differ by up to 2 on each.
+  - The keep rule asks a target to improve by more than 3, so on D1, D3, D4, D5 and D6 it
+    cannot show any change smaller than the whole failure count.
+  - Chad's labels put Sol at 10 of 20, and its failures are spread thinly across the
+    dimensions. A real gain of 2 or 3 items is below what this grader can resolve on 30
+    slots.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | v5: tips checked against the whole item (Sol) | Fewer D6 failures | v4 (runs a, c): D6 4, 3; without D2 21, 20 | D6 5; without D2 19 | Dropped: no D6 gain; the keep rule cannot resolve small gains here |
+
+### November 28, 2026: paired retest on the labeled slots (Chad's decision)
+
+- **Full verification suite.** With no local model loaded: `uv lock --check`, ruff check
+  and ruff format pass, and pytest passes 2,118 tests. That includes
+  `test_recorded_evidence_freezes_after_the_void_on_a_scratch_copy`, which failed earlier
+  only because a live run was writing to `runs/`.
+- **Owner decision (Chad, November 28, 2026).** Asked how to test Sol's prompt changes, he
+  chose "Paired retest on labeled slots (Recommended)".
+  - Each candidate reruns the 70-slot plan that `dev-sol-labels-1` was drawn from: batch 1
+    of `development-sol-coll-1`, batch seed `754518932917970445`, the same slots, setups
+    and `task-v1` sections.
+  - Only the 20 labeled slots are graded blind. Chad's labels are the "before" for v4.
+- **Method (assistant's calls).**
+  - A v4 control rerun on the same plan measures how many of Chad's failures disappear
+    just by regenerating. A candidate is judged against that control, not against the
+    labels alone.
+  - The stand-in grades the original labeled items, the control and the candidate, so
+    every comparison stays inside one instrument. Chad's labels show which slots failed
+    and on which dimension.
+  - D2 is reported but does not decide, because the grader agreed with Chad on 12 of 20
+    there.
+  - These runs are purpose `smoke` (diagnostics) and are not gated, because the embedding
+    server was down. The gate does not affect what is graded.
+- **Runs:** `development-paired-sol-v4-a` (v4) and `development-paired-sol-v5-a` (v5, the
+  tips rule, `e0222605…`, retested under this method).
+
 ## Open items (not yet decided)
 
 | ID | Item | Plan default (applies until Chad decides) |

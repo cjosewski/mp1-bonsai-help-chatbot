@@ -143,3 +143,45 @@ uv run --locked bonsai-help freeze-human-reference --assessment-id v2-blind-1 --
 Type `freeze v2-blind-1` to confirm, then tell the assistant. The one judge run comes
 next, with the Llama judge server on port 8082. Budget about 3 to 4 hours. The B8 notes
 on unresolved decisions and stated setups apply here too.
+
+## v3 development labels: `dev-v3-labels-1`
+
+The same steps with the assessment id `dev-v3-labels-1`: 20 development items, `L-001`
+to `L-020`, all from generator v3 (v2 plus the fixed setup sentence). They are
+development items, so they measure v3 and steer the next prompt change. They are not
+the assessed comparison, and they use none of the remaining baseline items. The ids and
+seed are in [`DECISIONS.md`](DECISIONS.md) (November 27, 2026: development diagnostics).
+
+```
+uv run --locked bonsai-help label --assessment-id dev-v3-labels-1 --reviewer "Chad Josewski"
+```
+
+Type `label dev-v3-labels-1` to confirm. When `label-status` reports all 20 complete:
+
+```
+uv run --locked bonsai-help freeze-human-reference --assessment-id dev-v3-labels-1 --reviewer "Chad Josewski" --declare-blind
+```
+
+Type `freeze dev-v3-labels-1` to confirm, then tell the assistant. No judge run follows.
+Budget about 1 to 2 hours.
+
+## Sol development labels: `dev-sol-labels-1`
+
+The same steps with the assessment id `dev-sol-labels-1`. It holds 20 development items,
+`L-001` to `L-020`, all written by GPT 5.6 Sol with generator v4 and the task-matched
+section selector (`task-v1`). They give a true measure of the hosted generator Chad
+adopted, and they steer the next prompt change. They are not the assessed comparison. The
+ids and seed are in [`DECISIONS.md`](DECISIONS.md) (November 28, 2026: Sol adopted).
+
+```
+uv run --locked bonsai-help label --assessment-id dev-sol-labels-1 --reviewer "Chad Josewski"
+```
+
+Type `label dev-sol-labels-1` to confirm. When `label-status` reports all 20 complete:
+
+```
+uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-labels-1 --reviewer "Chad Josewski" --declare-blind
+```
+
+Type `freeze dev-sol-labels-1` to confirm, then tell the assistant. No judge run follows.
+Budget about 1 to 2 hours. Labeling needs no model server.
