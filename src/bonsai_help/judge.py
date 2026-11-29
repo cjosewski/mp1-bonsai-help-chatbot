@@ -185,6 +185,8 @@ FROZEN_JUDGE_MODULES: tuple[str, ...] = (
     "gate",
     "generate",
     "sampler",
+    # The section selector (retrieval amendment, docs/DECISIONS.md, November 28, 2026).
+    "retrieval",
     "checks",
 )
 # Modules the closure reaches that render no judge text and parse no reply, with the reason.

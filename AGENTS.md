@@ -122,7 +122,12 @@ As of November 23, 2026, **MP1's scope is revised** (Chad: "This plan is approve
 MP1 as needed."; details in `docs/DECISIONS.md`). MP1 creates and evaluates data: one
 generation prompt, parameterized by category and setup profile, writes each seven-field
 item from pinned doc sections, grounded from the baseline on; Phase B is one targeted,
-pre-registered change to that prompt. The help chatbot, the doc tools `search_docs` and
+pre-registered change to that prompt. Amended November 28, 2026 (Chad, "Approve the plan
+with your recommendations on A through E"; `docs/DECISIONS.md`): the corrected pipeline
+also uses task-matched section selection (`selector: task-v1`), and from 17:10 EST a hosted
+GPT generator and a hosted Opus judge, under their own plan. Phase B's prompt change is
+measured against a baseline built with the same selector and generator, and no threshold
+changes. The help chatbot, the doc tools `search_docs` and
 `get_doc_section`, the security pass and the gold set move to Mini Project 4. **B3 is
 withdrawn from MP1**: the gold tooling, its tests and the 6 published items stay, frozen,
 and the gold rules above still bind anything touching `reference/gold/` or `data/gold/`.
@@ -155,10 +160,14 @@ As of November 24, 2026, **B5 (rubric and baseline run) is done**:
 - **Cohort.** On Chad's "Freeze the cohort", cohort `baseline-b5-cohort-1` is frozen
   from it: 50 items, 10 per category. The cohort and its collection are read only.
 - **Prompts.** `prompts/generator-v1.md` is frozen, and the Phase B correction changes
-  v1.1.
+  v1.1. The November 28 amendment builds the corrected arm on the last kept prompt (v4
+  today) instead, against a baseline regenerated with v1.1 under the same selector and
+  generator.
 - **Report.** The `stats` code for the 95% intervals and `collection-report` (B5 plan
   Task 3) are built, and the gate is frozen until the Phase B comparison (`checks.py`,
   `gate.py`, `sampler.py`, the quote and lexicon rules; `tests/test_gate_freeze.py`).
+  The amendment leaves these files byte-identical. Section selection moved to
+  `retrieval.py`, which is added to a dated freeze before any assessed collection.
 
 As of November 25, 2026, **B6 (baseline human labels) is done**: Chad labeled and froze
 assessment `b6-labels-1` (30 items, 0 unresolved). Its tooling:
@@ -219,7 +228,9 @@ the carried judge state that Phase A was not met.
   Chad answers the open questions on the judge temperature, the judge's inputs and the
   prompt's adaptations, and before the first judge run. Judge v2 is pre-registered in a
   dated `docs/DECISIONS.md` entry before any judge result on the baseline reference is
-  read. B8 changes no module in `judge.FROZEN_JUDGE_MODULES`.
+  read. B8 changes no module in `judge.FROZEN_JUDGE_MODULES`. The November 28 amendment
+  changes `generate.py` and adds `retrieval` to that list. So `--frozen-judge
+  b8-judge-v2` refuses from then on, and the hosted judge plan replaces it.
 - **Budgets.** At most 3 measured judge runs per assessment; the third needs Chad's
   decision.
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import math
 import os
 import re
 from pathlib import Path
@@ -34,6 +35,31 @@ MIN_API_KEY_LENGTH = 16
 HOSTED_REFUSED = (
     "hosted: true is refused: the hosted path is not implemented, and it stays refused "
     "until Chad authorizes one with an enforced cost cap (cost_cap_usd is not enforced)"
+)
+# The one hosted path Chad authorized (hosted diagnostic, November 28, 2026): OpenRouter,
+# development runs only, behind the spend ledger's enforced caps (`hosted.py`).
+HOSTED_ENDPOINTS = ("https://openrouter.ai/api/v1",)
+# Chad's authorization and limits, pinned in code so a config cannot widen them
+# (`docs/DECISIONS.md`, "hosted diagnostic"). Per model: the run cap ceiling and the listed
+# input and output prices per million tokens, which a config may raise but never lower.
+HOSTED_AUTHORIZATION = "Chad 2026-11-28 hosted diagnostic"
+HOSTED_MAX_TOTAL_USD = 40.0  # raised from $15 by Chad, November 28, 2026
+# Every hosted run writes under this one root, so the total cap sees every spend ledger.
+HOSTED_ARTIFACT_ROOT = REPOSITORY / "runs"
+HOSTED_MODELS = {
+    "openai/gpt-5.6-sol": (5.0, 4.00, 20.00),
+    "openai/gpt-6-luna": (1.0, 0.10, 0.50),
+}
+# The OpenAI SDK reads these from the environment and sends them as request headers.
+SDK_HEADER_ENV = ("OPENAI_ORG_ID", "OPENAI_PROJECT_ID", "OPENAI_CUSTOM_HEADERS")
+HOSTED_REQUIRED = (
+    "hosted_authorization",
+    "cost_cap_usd",
+    "total_cost_cap_usd",
+    "price_input_usd_per_mtok",
+    "price_output_usd_per_mtok",
+    "embedding_base_url",
+    "reasoning_effort",
 )
 # Local model hosts: loopback, RFC 1918 IPv4 and IPv6 unique local addresses. Link-local
 # (169.254.0.0/16, fe80::/10) is refused: it holds cloud metadata services and is not a
@@ -94,7 +120,8 @@ class RunConfig(BaseModel):
     embedding_api_key_env: Nonblank | None = None
     embedding_api_key_file: Nonblank | None = None
     mode: Literal["json", "tools"] = "json"
-    temperature: float = Field(default=0.6, ge=0, le=2)
+    # None only on the hosted path: the hosted models take no temperature, so none is sent.
+    temperature: float | None = Field(default=0.6, ge=0, le=2)
     # None sends nothing; True or False sends chat_template_kwargs {"enable_thinking": ...}
     # with each chat request (never with embeddings). Strict: "false" or 0 is refused.
     enable_thinking: bool | None = None
@@ -103,17 +130,31 @@ class RunConfig(BaseModel):
     max_attempts: int = Field(default=3, ge=1, le=5)
     artifact_root: Nonblank = "runs"
     seed: int
+    # Which section selector plans each slot (`retrieval.py`); the default keeps the
+    # random draw, so a config without this field draws what it always drew.
+    selector: Literal["random-v1", "task-v1"] = "random-v1"
     hosted: bool = False
     hosted_authorization: Nonblank | None = None
     cost_cap_usd: float | None = None
+    # Hosted path only (`HOSTED_REQUIRED`): the request's reasoning effort, the run's and
+    # every hosted run's spend caps, and the model's listed prices per million tokens.
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
+    total_cost_cap_usd: float | None = None
+    price_input_usd_per_mtok: float | None = None
+    price_output_usd_per_mtok: float | None = None
 
     @model_validator(mode="after")
     def endpoint_and_credentials(self):
         if self.hosted:
             # Not a ValueError, so Pydantic does not fold it into a ValidationError
             # whose CLI summary would only name "(root)".
-            raise HostedRefused(HOSTED_REFUSED)
-        _check_endpoint(self.base_url, "base_url")
+            _check_hosted(self)
+        else:
+            if self.temperature is None:
+                raise ValueError("temperature may be unset only on the hosted path")
+            if self.reasoning_effort is not None:
+                raise ValueError("reasoning_effort is a hosted-path setting")
+            _check_endpoint(self.base_url, "base_url")
         if self.embedding_base_url is not None:
             _check_endpoint(self.embedding_base_url, "embedding_base_url")
         if bool(self.api_key_env) == bool(self.api_key_file):
@@ -194,6 +235,63 @@ class RunConfig(BaseModel):
             "embedding_base_url": self.embedding_endpoint(),
             "embedding_authentication": embedding_authentication,
         }
+
+
+def _check_hosted(config: RunConfig) -> None:
+    """Accept only the authorized hosted path; every refusal is a HostedRefused (exit 2).
+
+    Messages name the setting, never a value or a credential."""
+
+    def refuse(reason: str) -> None:
+        raise HostedRefused(
+            f"hosted: true is refused: {reason}. The authorized hosted path (Chad, November "
+            "28, 2026) is OpenRouter for development runs, with his authorization, an "
+            "enforced cost cap, listed prices and a key from an environment variable"
+        )
+
+    missing = [name for name in HOSTED_REQUIRED if getattr(config, name) is None]
+    if missing:
+        refuse(f"missing {', '.join(missing)}")
+    if config.base_url not in HOSTED_ENDPOINTS:
+        refuse("base_url is not an authorized hosted endpoint")
+    if config.split != "development":
+        refuse("hosted runs are development-only until a later plan")
+    if config.api_key_file is not None or config.api_key_env is None:
+        refuse("the hosted key comes only from an environment variable (api_key_env)")
+    if config.temperature is not None or config.enable_thinking is not None:
+        refuse("hosted models take no temperature or thinking setting")
+    amounts = (
+        config.cost_cap_usd,
+        config.total_cost_cap_usd,
+        config.price_input_usd_per_mtok,
+        config.price_output_usd_per_mtok,
+    )
+    if not all(math.isfinite(a) and a > 0 for a in amounts):
+        refuse("caps and prices must be positive")
+    if config.total_cost_cap_usd < config.cost_cap_usd:
+        refuse("total_cost_cap_usd must be at least cost_cap_usd")
+    if config.hosted_authorization != HOSTED_AUTHORIZATION:
+        refuse("hosted_authorization is not Chad's recorded authorization")
+    if config.model not in HOSTED_MODELS:
+        refuse("model is not an authorized hosted model")
+    run_ceiling, price_in, price_out = HOSTED_MODELS[config.model]
+    if config.cost_cap_usd > run_ceiling or config.total_cost_cap_usd > HOSTED_MAX_TOTAL_USD:
+        refuse("a cap exceeds Chad's authorized limit")
+    if config.price_input_usd_per_mtok < price_in or config.price_output_usd_per_mtok < price_out:
+        refuse("prices are below the model's listed prices")
+    if config.artifact_path() != HOSTED_ARTIFACT_ROOT.resolve():
+        refuse("hosted runs use runs/, so every hosted run shares one spend ledger")
+    if config.embedding_api_key_env is None and config.embedding_api_key_file is None:
+        refuse(
+            "the hosted key is never sent to the embedding endpoint: set "
+            "embedding_api_key_env or embedding_api_key_file"
+        )
+    if config.embedding_api_key_env == config.api_key_env:
+        refuse("embedding_api_key_env must name another variable than api_key_env")
+    present = [name for name in SDK_HEADER_ENV if name in os.environ]
+    if present:
+        refuse(f"unset {', '.join(present)}: the SDK would send them as request headers")
+    _check_endpoint(config.embedding_base_url, "embedding_base_url")
 
 
 def _read_key(env: str | None, file: str | None, which: Literal["chat", "embedding"]) -> str:

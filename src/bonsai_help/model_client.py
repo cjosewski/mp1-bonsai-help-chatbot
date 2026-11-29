@@ -155,8 +155,9 @@ class InstructorClient:
         mode: str = "json",
         timeout_seconds: float = 60,
         max_tokens: int = 1200,
-        temperature: float = 0.6,
+        temperature: float | None = 0.6,
         enable_thinking: bool | None = None,
+        reasoning_effort: str | None = None,
         response_model: type[BaseModel],
         _transport: httpx.BaseTransport | None = None,
     ) -> None:
@@ -168,10 +169,18 @@ class InstructorClient:
         )
         if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens <= 0:
             raise ValueError("max_tokens must be a positive integer")
-        if not math.isfinite(temperature) or not 0 <= temperature <= 2:
+        if temperature is not None and (
+            not math.isfinite(temperature) or not 0 <= temperature <= 2
+        ):
             raise ValueError("temperature must be finite and between 0 and 2")
         if enable_thinking is not None and not isinstance(enable_thinking, bool):
             raise ValueError("enable_thinking must be true, false or unset (None)")
+        if reasoning_effort is not None and reasoning_effort not in ("low", "medium", "high"):
+            raise ValueError("reasoning_effort must be low, medium, high or unset (None)")
+        if reasoning_effort is not None and enable_thinking is not None:
+            raise ValueError(
+                "reasoning_effort (hosted) and enable_thinking (local) exclude each other"
+            )
 
         self._credential = _Credential(api_key)
         self._output_type = response_model
@@ -179,11 +188,16 @@ class InstructorClient:
         self._max_tokens = max_tokens
         self._temperature = temperature
         # The OpenAI SDK merges extra_body into the request JSON; None sends nothing.
-        self._extra = (
-            {}
-            if enable_thinking is None
-            else {"extra_body": {"chat_template_kwargs": {"enable_thinking": enable_thinking}}}
-        )
+        # The hosted path (OpenRouter) asks for the reasoning effort. Usage, with its cost,
+        # comes in every response; the spend ledger settles against it (`hosted.py`).
+        if reasoning_effort is not None:
+            self._extra = {"extra_body": {"reasoning": {"effort": reasoning_effort}}}
+        elif enable_thinking is not None:
+            self._extra = {
+                "extra_body": {"chat_template_kwargs": {"enable_thinking": enable_thinking}}
+            }
+        else:
+            self._extra = {}
         self._timeout_seconds = timeout_seconds
         self._last_http_body: dict[str, Any] | str | None = None
         self._last_http_echo = False
@@ -290,7 +304,7 @@ class InstructorClient:
                 messages=deepcopy(messages),
                 max_retries=0,
                 max_tokens=self._max_tokens,
-                temperature=self._temperature,
+                **({} if self._temperature is None else {"temperature": self._temperature}),
                 timeout=self._timeout_seconds,
                 **deepcopy(self._extra),
             )

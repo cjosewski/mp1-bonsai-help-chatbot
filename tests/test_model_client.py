@@ -314,6 +314,60 @@ def test_http_error_redacts_credential_from_body_and_message(caplog):
     assert KEY not in caplog.text
 
 
+# The hosted request shape (hosted diagnostic, Chad, November 28, 2026).
+
+
+def test_hosted_request_has_no_temperature_and_asks_for_reasoning():
+    fake = fixed_response(completion(json.dumps(synthetic_generation())))
+    with make_client(fake, temperature=None, reasoning_effort="medium") as client:
+        assert client.generate(deepcopy(MESSAGES)).error is None
+    body = fake.bodies()[0]
+    assert "temperature" not in body
+    assert body["reasoning"] == {"effort": "medium"}
+    # Usage comes in every OpenRouter response; the deprecated usage.include is not sent.
+    assert "usage" not in body
+    assert "chat_template_kwargs" not in body and "user" not in body
+
+
+def test_hosted_request_sends_no_attribution_headers():
+    fake = fixed_response(completion(json.dumps(synthetic_generation())))
+    with make_client(fake, temperature=None, reasoning_effort="low") as client:
+        client.generate(deepcopy(MESSAGES))
+    headers = {name.lower() for name in fake.calls[0].headers}
+    assert not {"http-referer", "x-title", "referer"} & headers
+
+
+def test_local_request_shape_is_unchanged():
+    fake = fixed_response(completion(json.dumps(synthetic_generation())))
+    with make_client(fake) as client:
+        client.generate(deepcopy(MESSAGES))
+    body = fake.bodies()[0]
+    assert body["temperature"] == 0.6
+    assert "reasoning" not in body and "usage" not in body
+
+
+def test_hosted_error_body_is_redacted(caplog):
+    fake = fixed_response({"error": {"message": f"Invalid credential {KEY}"}}, 401)
+    with make_client(fake, temperature=None, reasoning_effort="medium") as client:
+        result = client.generate(MESSAGES)
+    assert KEY not in json.dumps(result.raw_response) + result.error
+    assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"reasoning_effort": "extreme", "temperature": None},
+        {"reasoning_effort": "medium", "temperature": None, "enable_thinking": True},
+    ],
+)
+def test_bad_hosted_settings_fail_before_network(kwargs):
+    fake = fixed_response(completion(json.dumps(synthetic_generation())))
+    with pytest.raises(ValueError):
+        make_client(fake, **kwargs)
+    assert not fake.calls
+
+
 PROXY_ENV = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
 
 

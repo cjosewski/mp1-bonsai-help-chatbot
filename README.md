@@ -546,6 +546,23 @@ least 60 words, the gate's D1 minimum; v1's wording is otherwise kept. v1 is fro
 field's default and `config/run.example.json` still name v1, so a baseline or corrected
 config sets `prompt_path` itself.
 
+`selector` names the section selector (`random-v1` by default, or `task-v1`), and it is
+part of the run identity. `random-v1` is the sampler's seeded random draw: up to two Bonsai
+sections and one Manual section within 1,200 words. `task-v1` (`retrieval.py`; the
+retrieval amendment, November 28, 2026, in `docs/DECISIONS.md`) builds the offer around
+one task, within the same limits:
+- an anchor Bonsai section, numbered procedures first (at least 3 numbered step lines),
+  then sections of at least 80 words, then the rest, rotated per category and version line
+  so a batch repeats an anchor only after the whole pool is used;
+- at most one companion from the anchor's page, the nearest by order;
+- at most one Manual section, the best BM25 match for the anchor, offered only when it
+  shares terms with it.
+
+Section ids and texts are the same as the random draw's, so the gate, checks, labels and
+judge read them unchanged. Amended November 28, 2026: the measured arms use the same
+selector and generator, and the corrected arm differs from the v1.1 baseline by the
+prompt.
+
 | Command | What it does and writes |
 | --- | --- |
 | `generate` | Plans balanced slots, offers each slot pinned sections from the fixture slice, and calls the configured model once per slot (with bounded retries). Writes a new run: manifest, prompt copy, `starts.jsonl` (a durable start before each call), `attempts.jsonl` (every completion, valid or not, raw, with the model's `cited_section_ids` and `quotes` as returned), `items.jsonl` (schema-valid items in an envelope with the setup id, category, offered and cited sections, quotes, prompt version, model, `generated_at` timestamp and trace id). The model returns the seven-field item, `cited_section_ids` and 1 or more `quotes` (`section_id` and `text`, no other keys; a missing or empty list fails the schema); quotes are metadata and never enter the payload. The envelope keeps each quote's text as the model wrote it (the schema strips only surrounding whitespace) and resolves its `section_id` with the same single bracket normalization as a cited id. `generated_at` is the same text as the attempt's `completed_at`. A completion that cannot be kept as returned is a failed attempt that uses up that attempt (the slot retries within its budget), never an unknown outcome: `UnserializableResponse` (raw response not strict JSON; kept as text, as JSON with a safe `repr` for odd values, else its `repr`, else `<unrepresentable TYPE>`, so storing it never fails, even for a custom client's mapping that raises when read), `EnvelopeInvalid` (no valid envelope) or `CredentialEcho` (the response contains the configured key, plain or JSON-escaped; raw body kept redacted, a string that holds the key only in escaped form replaced whole by `[REDACTED: credential echo]`, item not kept). `--resume` keeps the original settings, prompt and code identity and verifies hashes, including the manifest's `prompt_sha256` and the run's `prompt.md` copy against the prompt the run is started or resumed with, each item's `generated_at` against its attempt, and each envelope's quotes against the attempt's quotes ("recorded quotes differ from the attempt's quotes", exit 1); it refuses a request start that follows a slot's successful completion. A gated run cannot be resumed. |
@@ -604,8 +621,10 @@ run ID; nothing repairs it (details in `docs/DECISIONS.md`, B4 cleanup).
 
 Exit codes: 0 done; 1 a check failed or the evidence is not ready (including saved run
 evidence that fails validation, and a missing or unreadable committed `doc-manifest.json`,
-which is a fixture error); 2 usage or config error (including `hosted: true`); 3
-controlled exhaustion (attempt or batch budget spent, or an unfinished run); 130
+which is a fixture error); 2 usage or config error (including a `hosted: true` config
+outside the authorized path); 3 controlled exhaustion (attempt or batch budget spent, or
+an unfinished run); 4 a hosted cost cap reached before a request (nothing sent, the run
+`interrupted`; a higher cap is a new config and so a new run id); 130
 interrupted (Ctrl-C), with the evidence kept: continue with `--resume`. If the run's
 "interrupted" checkpoint also failed, the error line shows that failure instead of the
 resume advice: inspect the run, since resume may refuse it. Any error line ends with the
@@ -941,12 +960,50 @@ rest are not yet implemented (B8, B9):
 5. Analyze: pass rates, agreement, intervals and five charts (B9).
 6. Iterate: Phase A judge calibration, Phase B generator correction (B7, B8). Phase A measured and not met (no judge calibrated); judge v2 carried to B8, disclosed, on Chad's option (c).
 
-A model is configured explicitly as a local OpenAI-compatible endpoint. The hosted path
-for graders without local models is refused for now (Chad, November 24, 2026): a run
-config with `hosted: true` fails at load with exit 2, before any request, until Chad
-authorizes a hosted path with an enforced cost cap. The fields `hosted`,
-`hosted_authorization` and `cost_cap_usd` are kept only so the schema stays stable. A
-hosted model is never used as a silent fallback.
+A model is configured explicitly as a local OpenAI-compatible endpoint, or as the one
+hosted path Chad authorized on November 28, 2026 (`docs/DECISIONS.md`, "hosted diagnostic").
+That path is OpenRouter for generation on the development split only. A run config with
+`hosted: true` loads only when all of these hold, and otherwise fails at load with exit 2,
+before any request:
+- `base_url` is exactly `https://openrouter.ai/api/v1`;
+- the key comes from `api_key_env` (never a file);
+- `temperature` is `null` (none is sent) and `reasoning_effort` is set;
+- `hosted_authorization` is set;
+- `hosted_authorization` equals Chad's recorded string (`config.HOSTED_AUTHORIZATION`),
+  and `model` is one of `config.HOSTED_MODELS` (GPT 5.6 Sol and GPT 6 Luna);
+- `cost_cap_usd` is at most that model's ceiling ($5 Sol, $1 Luna), and
+  `total_cost_cap_usd` is at least the run cap and at most $40 (raised from $15 by Chad,
+  November 28, 2026);
+- the prices are at least the model's listed prices;
+- `artifact_root` is `runs/`, so every hosted run shares one spend-ledger directory;
+- the embedding endpoint is local, with its own key source (`embedding_api_key_env` naming
+  another variable, or `embedding_api_key_file`), so the hosted key never reaches it;
+- `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` are unset, because the
+  SDK would send them as request headers.
+
+The caps are enforced by `hosted.CappedClient` with an append-only ledger,
+`<artifact_root>/hosted-spend/<run or collection id>.jsonl`:
+- before each request is recorded as started, its worst case is reserved, under a lock
+  over the ledger directory. The worst case is the input at one token per 3 characters,
+  plus 4,000 characters for the schema and message overhead, plus `max_tokens` of output,
+  all at the listed prices;
+- a request that could take the run past `cost_cap_usd`, or every ledger past
+  `total_cost_cap_usd`, is refused instead. Nothing is sent, the run is checkpointed
+  `interrupted`, and the command exits 4;
+- after a response, the reservation is settled at the larger of OpenRouter's reported
+  `usage.cost` and the reported tokens at the listed prices, or at the worst case when no
+  usage came back;
+- unreadable or implausible usage is settled at the worst case;
+- a request OpenRouter refused with HTTP 402 or 429 and no usage never ran, so it is
+  settled at $0 (basis `refused`, Chad, November 28, 2026);
+- an unsettled reservation counts at its worst case;
+- a ledger line that is not a ledger record stops every hosted run with an error to
+  inspect (exit 2), never something to repair.
+
+The ledger holds amounts, token counts and ids, never prompt or response text or a
+credential. The pipeline never reads `.env`: export the key variable in the shell that runs
+the command. Hosted judges stay refused. A hosted model is never used as a silent
+fallback.
 
 ## Replay demo
 

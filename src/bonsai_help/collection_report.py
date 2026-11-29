@@ -65,6 +65,7 @@ SETTINGS = (
     "max_attempts",
     "embedding_model",
     "seed",
+    "selector",
 )
 DEFINITIONS = {
     "initial_schema_validity": "schema-valid first attempts / planned slots of the gated batches",

@@ -284,3 +284,8 @@ def test_structural_target_is_met_exactly_at_95_percent(tmp_path):
     assert initial["meets_target"] is True and initial["target"] == 0.95
     retry = figures["retry_recovery"]
     assert (retry["numerator"], retry["denominator"]) == (3, 3)
+
+
+def test_report_shows_the_selector(ready):
+    # A fresh collection records its selector; the report reads it with .get.
+    assert build_report(ready, "col-1")["settings"]["selector"] == "random-v1"

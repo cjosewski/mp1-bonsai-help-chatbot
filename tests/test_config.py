@@ -40,6 +40,20 @@ def test_defaults_and_example_config_load():
     assert config.public_settings()["enable_thinking"] is False
 
 
+def test_selector_defaults_to_random():
+    config = make()
+    assert config.selector == "random-v1"
+    assert config.public_settings()["selector"] == "random-v1"
+
+
+def test_selector_accepts_task_v1_and_refuses_others():
+    task = make(selector="task-v1")
+    assert task.selector == "task-v1"
+    assert task.public_settings() != make().public_settings()
+    with pytest.raises(ValidationError):
+        make(selector="bm25")
+
+
 def test_thinking_setting_defaults_to_unset_and_is_part_of_the_identity():
     unset = make()
     assert unset.enable_thinking is None
@@ -133,8 +147,109 @@ def test_hosted_true_is_refused_at_load(hosted):
     with pytest.raises(HostedRefused) as caught:
         make(**values)
     message = str(caught.value)
-    assert "not implemented" in message and "cost cap" in message and "Chad" in message
+    assert "cost cap" in message and "Chad" in message
     assert isinstance(caught.value, ConfigError) and caught.value.exit_code == 2
+
+
+# The authorized hosted path (hosted diagnostic, Chad, November 28, 2026).
+HOSTED = {
+    "hosted": True,
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "openai/gpt-6-luna",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "embedding_base_url": "http://127.0.0.1:8081/v1",
+    "embedding_api_key_env": "LOCAL_EMBEDDING_KEY",
+    "temperature": None,
+    "reasoning_effort": "medium",
+    "hosted_authorization": config_module.HOSTED_AUTHORIZATION,
+    "cost_cap_usd": 1.0,
+    "total_cost_cap_usd": 15.0,
+    "price_input_usd_per_mtok": 0.10,
+    "price_output_usd_per_mtok": 0.50,
+}
+
+
+def test_authorized_hosted_config_loads():
+    config = make(**HOSTED)
+    settings = config.public_settings()
+    assert (settings["hosted"], settings["reasoning_effort"]) == (True, "medium")
+    assert settings["temperature"] is None and settings["cost_cap_usd"] == 1.0
+    assert "OPENROUTER_API_KEY" not in json.dumps(settings)
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        "hosted_authorization",
+        "cost_cap_usd",
+        "total_cost_cap_usd",
+        "price_input_usd_per_mtok",
+        "price_output_usd_per_mtok",
+        "embedding_base_url",
+        "reasoning_effort",
+    ],
+)
+def test_hosted_config_without_a_required_field_is_refused(missing):
+    with pytest.raises(HostedRefused):
+        make(**{k: v for k, v in HOSTED.items() if k != missing})
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"base_url": "https://api.openai.com/v1"},
+        {"base_url": "http://openrouter.ai/api/v1"},
+        {"split": "assessed"},
+        {"api_key_env": None, "api_key_file": "synthetic-key-file"},
+        {"temperature": 0.6},
+        {"enable_thinking": False},
+        {"total_cost_cap_usd": 0.5},
+        {"cost_cap_usd": 0.0},
+        {"price_output_usd_per_mtok": -1.0},
+        {"embedding_base_url": "https://openrouter.ai/api/v1"},
+        {"hosted_authorization": "someone else"},
+        {"model": "openai/gpt-6.2-astra"},
+        {"cost_cap_usd": 1.5},
+        {
+            "model": "openai/gpt-5.6-sol",
+            "cost_cap_usd": 6.0,
+            "price_input_usd_per_mtok": 4.0,
+            "price_output_usd_per_mtok": 20.0,
+        },
+        {"total_cost_cap_usd": 41.0},
+        {"price_input_usd_per_mtok": 0.05},
+        {"artifact_root": "/tmp/elsewhere"},
+        {"embedding_api_key_env": None},
+        {"embedding_api_key_env": "OPENROUTER_API_KEY"},
+    ],
+)
+def test_hosted_config_outside_the_rules_is_refused(change):
+    with pytest.raises((ValidationError, HostedRefused)):
+        make(**(HOSTED | change))
+
+
+def test_sol_within_its_ceiling_loads():
+    sol = {"model": "openai/gpt-5.6-sol", "cost_cap_usd": 5.0}
+    sol |= {"price_input_usd_per_mtok": 4.0, "price_output_usd_per_mtok": 20.0}
+    assert make(**(HOSTED | sol)).cost_cap_usd == 5.0
+
+
+def test_higher_prices_than_listed_are_accepted():
+    assert make(**(HOSTED | {"price_output_usd_per_mtok": 0.75})).price_output_usd_per_mtok == 0.75
+
+
+@pytest.mark.parametrize("name", config_module.SDK_HEADER_ENV)
+def test_hosted_refused_while_an_sdk_header_variable_is_set(monkeypatch, name):
+    monkeypatch.setenv(name, "synthetic-value")
+    with pytest.raises(HostedRefused) as caught:
+        make(**HOSTED)
+    assert name in str(caught.value) and "synthetic-value" not in str(caught.value)
+
+
+@pytest.mark.parametrize("field", [{"temperature": None}, {"reasoning_effort": "low"}])
+def test_local_config_refuses_hosted_request_settings(field):
+    with pytest.raises(ValidationError):
+        make(**field)
 
 
 def test_hosted_fields_stay_in_the_schema():
@@ -172,7 +287,7 @@ def test_hosted_config_file_is_refused_by_load_and_cli(tmp_path, monkeypatch, ca
     code = cli.main(["generate", "--config", str(path), "--run-id", "h1"], transport=transport)
     out, err = capsys.readouterr()
     assert code == 2
-    assert err.startswith("error:") and "hosted" in err and "not implemented" in err
+    assert err.startswith("error:") and "hosted" in err and "refused" in err
     assert "Traceback" not in err and SENTINEL not in out + err
     assert not (tmp_path / "runs").exists()
 
