@@ -236,6 +236,24 @@ the carried judge state that Phase A was not met.
 
 Then B8–B10 as the plan's §9 describes. B8 needs Chad's labels too.
 
+As of November 29, 2026, **MP1 is wrapping up** (Chad: "I can't spend anymore money on
+this, and time is running out"; due within 24 hours). Details are in `docs/DECISIONS.md`.
+- **Evidence.** The course evidence is the two measured assessed comparisons, `b8-blind-1`
+  and `v2-blind-1`. Neither met the targets, and they are reported as measured.
+- **Development rounds.** The Sol rounds (v4 to v9, paired development labels) are
+  diagnostic only. v9 (one task per question) is the final kept prompt (Chad, "Keep v9
+  (Recommended)"): 13/16 on development slots, never run on the assessed split.
+- **Not run.** The November 28 amendment's assessed Sol stage was not run.
+- **The hosted key.** After v9, no run may use the current OpenRouter key. Any further
+  run needs a free local route, or a new key that Chad provides and authorizes.
+- **Harness changes.** Multi-pass generation (generate, check, revise) waits for Chad's
+  harness engineering project. MP1 stays prompt-only.
+- **B9 and B10 tools.** `bonsai-help analysis` (B9 charts, needs `--extra analysis`),
+  `export-submission` (writes `submission/` once, with whitelisted fields and a
+  private-detail scan) and `replay-submission` (verifies the manifest and recomputes the
+  figures). `docs/ITERATION-LOG.md` is the iteration log.
+- **Chad's items.** The demo video and the coaching approval are his.
+
 B0 scope is the assistant's call, not Chad's: earlier pipeline modules were not copied.
 B4 ports them module by module, each with its tests, following `docs/PORTING-MAP.md`. The
 plan's B4 criterion "existing suite still passes" becomes "each ported module arrives

@@ -1,0 +1,257 @@
+{
+  "distribution": {
+    "min_share": 0.18,
+    "passed": false
+  },
+  "drops_per_check": {
+    "answer_length": 1,
+    "bim_operators_known": 0,
+    "blender_operators_known": 0,
+    "cited_sections_offered": 0,
+    "exact_duplicate": 0,
+    "menu_paths_known": 0,
+    "near_duplicate": 1,
+    "no_refusal": 0,
+    "problem_length": 0,
+    "question_length": 0,
+    "quotes_verbatim": 9,
+    "safety_length": 0,
+    "safety_not_generic": 0,
+    "tip_length": 0,
+    "tip_not_generic": 0,
+    "tip_not_step_copy": 1
+  },
+  "embedding_model": "nomic-embed-text-v1.5",
+  "exact_duplicates": [],
+  "exhausted_slots": [],
+  "gate_pass_rate": 0.8285714285714286,
+  "gate_pass_rate_denominator": "schema-valid items entering the gate",
+  "input_count": 70,
+  "near_duplicates": [
+    {
+      "dropped": "corrected-b8-1-r2-b01-files_versions_troubleshooting-009",
+      "kept": "corrected-b8-1-r2-b01-files_versions_troubleshooting-008",
+      "score": 0.9294092607643814
+    }
+  ],
+  "pass_rates_denominator": "schema-valid items entering the gate",
+  "pass_rates_per_check": {
+    "answer_length": {
+      "dimension": "D1",
+      "dropped": 1,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 1,
+      "pass_rate": 0.9857142857142858,
+      "passed": 69
+    },
+    "bim_operators_known": {
+      "dimension": "D3",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "blender_operators_known": {
+      "dimension": "D3",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": true,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "cited_sections_offered": {
+      "dimension": "D3",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "menu_paths_known": {
+      "dimension": "D3",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": true,
+      "failed": 3,
+      "pass_rate": 0.9571428571428572,
+      "passed": 67
+    },
+    "no_refusal": {
+      "dimension": "D4",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "problem_length": {
+      "dimension": "D5",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "question_length": {
+      "dimension": "D5",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "quotes_verbatim": {
+      "dimension": "D3",
+      "dropped": 9,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 9,
+      "pass_rate": 0.8714285714285714,
+      "passed": 61
+    },
+    "safety_length": {
+      "dimension": "D2",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "safety_not_generic": {
+      "dimension": "D2",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "tip_length": {
+      "dimension": "D6",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "tip_not_generic": {
+      "dimension": "D6",
+      "dropped": 0,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 0,
+      "pass_rate": 1.0,
+      "passed": 70
+    },
+    "tip_not_step_copy": {
+      "dimension": "D6",
+      "dropped": 1,
+      "evaluated": 70,
+      "evidence_only": false,
+      "failed": 1,
+      "pass_rate": 0.9857142857142858,
+      "passed": 69
+    }
+  },
+  "per_category": {
+    "bonsai_modeling": {
+      "input": 14,
+      "retained": 11,
+      "share": 0.1896551724137931
+    },
+    "bonsai_project_setup": {
+      "input": 14,
+      "retained": 10,
+      "share": 0.1724137931034483
+    },
+    "files_versions_troubleshooting": {
+      "input": 14,
+      "retained": 10,
+      "share": 0.1724137931034483
+    },
+    "ifc_data_and_materials": {
+      "input": 14,
+      "retained": 13,
+      "share": 0.22413793103448276
+    },
+    "model_exploration": {
+      "input": 14,
+      "retained": 14,
+      "share": 0.2413793103448276
+    }
+  },
+  "retained_ids": [
+    "corrected-b8-1-r2-b01-bonsai_modeling-001",
+    "corrected-b8-1-r2-b01-bonsai_modeling-002",
+    "corrected-b8-1-r2-b01-bonsai_modeling-003",
+    "corrected-b8-1-r2-b01-bonsai_modeling-004",
+    "corrected-b8-1-r2-b01-bonsai_modeling-005",
+    "corrected-b8-1-r2-b01-bonsai_modeling-006",
+    "corrected-b8-1-r2-b01-bonsai_modeling-008",
+    "corrected-b8-1-r2-b01-bonsai_modeling-010",
+    "corrected-b8-1-r2-b01-bonsai_modeling-011",
+    "corrected-b8-1-r2-b01-bonsai_modeling-013",
+    "corrected-b8-1-r2-b01-bonsai_modeling-014",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-001",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-003",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-004",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-005",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-007",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-009",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-010",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-011",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-012",
+    "corrected-b8-1-r2-b01-bonsai_project_setup-013",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-001",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-002",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-003",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-004",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-006",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-008",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-010",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-011",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-012",
+    "corrected-b8-1-r2-b01-files_versions_troubleshooting-013",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-001",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-002",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-003",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-004",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-005",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-006",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-008",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-009",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-010",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-011",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-012",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-013",
+    "corrected-b8-1-r2-b01-ifc_data_and_materials-014",
+    "corrected-b8-1-r2-b01-model_exploration-001",
+    "corrected-b8-1-r2-b01-model_exploration-002",
+    "corrected-b8-1-r2-b01-model_exploration-003",
+    "corrected-b8-1-r2-b01-model_exploration-004",
+    "corrected-b8-1-r2-b01-model_exploration-005",
+    "corrected-b8-1-r2-b01-model_exploration-006",
+    "corrected-b8-1-r2-b01-model_exploration-007",
+    "corrected-b8-1-r2-b01-model_exploration-008",
+    "corrected-b8-1-r2-b01-model_exploration-009",
+    "corrected-b8-1-r2-b01-model_exploration-010",
+    "corrected-b8-1-r2-b01-model_exploration-011",
+    "corrected-b8-1-r2-b01-model_exploration-012",
+    "corrected-b8-1-r2-b01-model_exploration-013",
+    "corrected-b8-1-r2-b01-model_exploration-014"
+  ],
+  "run_id": "corrected-b8-1-r2-b01",
+  "run_status": "complete",
+  "slot_count": 70,
+  "threshold": 0.92
+}

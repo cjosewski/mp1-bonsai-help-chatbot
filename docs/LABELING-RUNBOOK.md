@@ -227,3 +227,23 @@ uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-v8-la
 
 Type `freeze dev-sol-v8-labels-1` to confirm, then tell the assistant. Budget about 1 to 2
 hours. No model server is needed.
+
+## Sol v9 paired labels: `dev-sol-v9-labels-1`
+
+The same steps with the assessment id `dev-sol-v9-labels-1`. It holds 16 development items,
+`L-001` to `L-016`, written by Sol with generator v9 (v7 with the one-task rule). They are on
+the same slots and sections as `dev-sol-labels-1`, except 4 slots the v9 cohort did not
+hold. The questions may look familiar; label each item on its own, as before.
+
+```
+uv run --locked bonsai-help label --assessment-id dev-sol-v9-labels-1 --reviewer "Chad Josewski"
+```
+
+Type `label dev-sol-v9-labels-1` to confirm. When `label-status` reports all 16 complete:
+
+```
+uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-v9-labels-1 --reviewer "Chad Josewski" --declare-blind
+```
+
+Type `freeze dev-sol-v9-labels-1` to confirm, then tell the assistant. Budget about 1 to 2
+hours. No model server is needed.

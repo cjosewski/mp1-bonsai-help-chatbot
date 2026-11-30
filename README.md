@@ -21,6 +21,50 @@ edits Chad directed for this public copy are recorded in
 
 ## Status
 
+### Results (November 29, 2026)
+
+**The course targets were not met.** Two pre-registered comparisons on the assessed split
+were measured with Chad's blind labels (20 items per arm, exact 95% Clopper-Pearson
+intervals). Charts and data are in [`submission/`](submission/):
+
+| Comparison | Baseline overall pass | Corrected overall pass | Improvement ratio | Targets (≥80% pass; ratio > 0.80) |
+| --- | ---: | ---: | ---: | --- |
+| B8, v1.1 → v1.2 (one targeted change, `b8-blind-1`) | 0/20 (0–16.8%) | 3/20 (3.2–37.9%) | 0.15 | Not met |
+| v1.1 → v2 (rewrite, `v2-blind-1`) | 0/20 (0–16.8%) | 2/20 (1.2–31.7%) | 0.10 | Not met |
+
+- Each change fixed the dimension it targeted: D5 went from 20/20 failures to 1/20 in
+  B8. But an item passes only if all six dimensions pass, and other dimensions failed in
+  its place.
+- **The judge did not reach Phase A** (at least 80% agreement in every dimension). Its
+  agreement is shown beside the human figures and is never presented as calibration.
+- **Development diagnostics, not assessed evidence.** Later rounds used GPT 5.6 Sol and
+  task-matched sections on paired development slots. On Chad's labels, v4 passed 9/18,
+  v7 12/18, and v9 (one task per question) 13/16 (81.3%, 54.4–96.0%; v4 passed 7 of
+  the same 16). A swing of about 3 slots between regenerations is within noise. v9 is
+  the final kept prompt (`prompts/generator-v9.md`), but it was never run on the assessed
+  split.
+  [`docs/ITERATION-LOG.md`](docs/ITERATION-LOG.md) lists every prompt change.
+- **Not run.** The assessed rerun with Sol and a hosted judge, planned on November 28, was
+  not run: there was no budget or time left (`docs/DECISIONS.md`, November 29, 2026).
+
+Every course criterion, with counts and exact 95% intervals:
+
+| Criterion | Threshold | b8 (v1.1 → v1.2) | v2 (v1.1 → v2) | Met |
+| --- | --- | --- | --- | --- |
+| Initial-attempt schema validity, baseline | ≥95% | 70/70, 100% (94.9–100%) | 70/70, 100% (94.9–100%) | Yes (point estimate) |
+| Initial-attempt schema validity, corrected | ≥95% | 70/70, 100% (94.9–100%) | 70/70, 100% (94.9–100%) | Yes (point estimate) |
+| Retry recovery | reported apart | 0 of 0 needing a retry (undefined) | 0 of 0 (undefined) | — |
+| Gate retention, baseline | reported | 56/70, 80.0% (68.7–88.6%) | 58/70, 82.9% (72.0–90.8%) | — |
+| Gate retention, corrected | reported | 58/70, 82.9% (72.0–90.8%) | 62/70, 88.6% (78.7–94.9%) | — |
+| Retained items per run | ≥50 | 56 and 58 | 58 and 62 | Yes |
+| Honest baseline failure | ≥15% | 20/20, 100% (83.2–100%) | 20/20, 100% (83.2–100%) | Yes |
+| Blind human labels per arm | ≥20 | 20 and 20 | 20 and 20 | Yes |
+| Human/judge agreement, every dimension (Phase A) | ≥80% | D5 and D6 only (B7, `b6-labels-1`) | — | **No** |
+| Corrected overall pass | ≥80% | 3/20, 15.0% (3.2–37.9%) | 2/20, 10.0% (1.2–31.7%) | **No** |
+| Relative failure reduction | >0.80 (strict) | 0.15 | 0.10 | **No** |
+
+### Milestone history
+
 **Milestones B0 (repository readiness), B1 (documentation snapshots) and B2 (lexicons
 and setup facts) are done. B3 (gold set) was withdrawn from MP1 on November 23, 2026**
 and moves to Mini Project 4; its tooling, its tests and the 6 published items stay here,
@@ -55,16 +99,13 @@ both calibration reports are `pending`, so B7's acceptance (at least 80% agreeme
 every dimension) is not met: v1 meets the minimum in 1 dimension (D6), v2 in 2 (D5, D6).
 The judge is not calibrated. On November 25, 2026 Chad chose "(c) Go to B8 with v2,
 disclosed": v2, the judge the pre-registered tie-break carries forward, goes to B8, and
-every B8 report made with it states that Phase A was not met. No selection is written yet:
-the stopped run `phase-a-v1` blocks the rule until Chad decides how it is treated
-(`docs/DECISIONS.md`).
+every B8 report made with it states that Phase A was not met. On November 26, 2026 the
+stopped run `phase-a-v1` was voided on Chad's decision, and judge v2 was frozen as
+selection `b8-judge-v2` with Phase A not met (`docs/DECISIONS.md`).
 
-What runs today: install, the offline tests, the documentation corpus rebuild, the section
-index, the lexicons, the setup-fact checks, the rubric commands (`rubric check`,
-`rubric show`) and the assessment and labeling commands. Steps 1 and 2 of the pipeline,
-and the judge and calibration commands of steps 4 and 6, also run offline against fake
-endpoints in the tests. Every other step below is marked *not yet
-implemented* until its milestone lands.
+Every step of the pipeline is implemented, and each also runs offline against fake
+endpoints in the tests. The submission replay needs no model and no raw runs (see
+[Replay demo](#replay-demo)).
 Chad's decisions on the B2 setup records (packet SR-001) are applied: 38 accepted and fact
 row SF-001 rejected. Setup review SR-003 (fact row SF-021) stays an MP1 item and is still
 pending.
@@ -102,13 +143,13 @@ packets remain as records. No new review decisions were imported.
 | B4 | Section sampler, generation prompt v1, deterministic checks; generation, gate and collection modules ported | Done (no model run yet; the rubric moved to B5 on November 24, 2026) |
 | B5 | Rubric (D1–D6) and baseline run | Done: rubric accepted by Chad ("Accept as drafted"); baseline `baseline-2026-11-24-r2` ready (70 of 70 valid initial attempts, 56 of 70 retained, at least 10 per category); cohort `baseline-b5-cohort-1` frozen; `collection-report` built (see `docs/DECISIONS.md`) |
 | B6 | Baseline human labels | Done: Chad labeled the 30 items of `b6-labels-1` and froze the human reference (November 25, 2026; 0 unresolved) |
-| B7 | Judge and Phase A calibration | Phase A measured and **not met** (both reports `pending`; v1 meets the 80% minimum in 1 of 6 dimensions, v2 in 2 of 6); the judge is not calibrated. Chad chose "(c) Go to B8 with v2, disclosed" (November 25, 2026); `judge-freeze --phase-a-not-met --decision-ref` built for it. No selection written yet: Chad chose to void the stopped run `phase-a-v1` ("Void it, keep all files (Recommended)"); `judge-void` is built for it and not yet run on `runs/`. Tooling: judge v1 prompt (SHA-256 pinned by a test) and v2 prompt (SHA-256 recorded in `docs/DECISIONS.md`), bounded judge runs, qualification, calibration with TPR, TNR and intervals, v2 example pool, frozen judge, commands |
-| B8 | Phase B correction | Not yet implemented |
-| B9 | Analysis and charts | Not yet implemented |
-| B10 | Submission set, pipeline replay demo, iteration log, demo video, coaching approval | Not yet implemented |
+| B7 | Judge and Phase A calibration | Phase A measured and **not met** (both reports `pending`; v1 meets the 80% minimum in 1 of 6 dimensions, v2 in 2 of 6); the judge is not calibrated. Chad chose "(c) Go to B8 with v2, disclosed" (November 25, 2026); `judge-freeze --phase-a-not-met --decision-ref` built for it. The stopped run `phase-a-v1` was voided ("Void it, keep all files (Recommended)") and judge v2 frozen as `b8-judge-v2` on November 26, 2026. Tooling: judge v1 prompt (SHA-256 pinned by a test) and v2 prompt (SHA-256 recorded in `docs/DECISIONS.md`), bounded judge runs, qualification, calibration with TPR, TNR and intervals, v2 example pool, frozen judge, commands |
+| B8 | Phase B correction | Measured, targets **not met**: v1.2 (`b8-blind-1`) pass 3/20, ratio 0.15; v2 (`v2-blind-1`) pass 2/20, ratio 0.10. Development iteration through v9 on Sol, diagnostic only |
+| B9 | Analysis and charts | Done: `analysis` writes the five charts and their data table (`b9-b8`, `b9-v2`) |
+| B10 | Submission set, pipeline replay demo, iteration log, demo video, coaching approval | Submission set, replay check and iteration log built; demo video and coaching approval are Chad's |
 
-No dataset, label, judge result or chart exists yet. No model measurement is claimed;
-the counts below are counts of pinned files.
+The measured figures are in the results table above and in `submission/`. The counts
+further down this README are counts of pinned files.
 
 Decisions and open items: [`docs/DECISIONS.md`](docs/DECISIONS.md). How earlier code
 will be ported: [`docs/PORTING-MAP.md`](docs/PORTING-MAP.md).
@@ -949,16 +990,14 @@ needs his go-ahead and a reachable server):
 
 ## Run each step
 
-Each step runs on its own against saved artifacts. Steps 1 and 2 exist (B4), step 3's
-tooling exists (B6), and the tooling of step 4 and of step 6's Phase A exists (B7); the
-rest are not yet implemented (B8, B9):
+Each step runs on its own against saved artifacts, and all six are implemented:
 
 1. Generate: one prompt per category and setup profile writes each item from pinned doc sections (B4, B5, B8). Implemented.
 2. First-pass gate: schema, deterministic checks, duplicates, category balance (B4, B5). Implemented.
 3. Human labels: blind, resumable labeling against the pinned rubric (B6). Done for the baseline (`b6-labels-1`, 30 items, frozen) and for the development items (`dev-labels-1`, 20 items, frozen).
 4. Judge: independent prompt at a lower temperature than the generator (B7). Implemented; judge v1 (`phase-a-v1-r2`, after the stopped `phase-a-v1`) and judge v2 (`phase-a-v2`) each judged all 30 baseline items.
-5. Analyze: pass rates, agreement, intervals and five charts (B9).
-6. Iterate: Phase A judge calibration, Phase B generator correction (B7, B8). Phase A measured and not met (no judge calibrated); judge v2 carried to B8, disclosed, on Chad's option (c).
+5. Analyze: pass rates, agreement, intervals and five charts (B9). Implemented: `bonsai-help analysis` (below).
+6. Iterate: Phase A judge calibration, Phase B generator correction (B7, B8). Phase A measured and not met (no judge calibrated); judge v2 carried to B8, disclosed, on Chad's option (c). Phase B measured on `b8-blind-1` and `v2-blind-1`; targets not met.
 
 A model is configured explicitly as a local OpenAI-compatible endpoint, or as the one
 hosted path Chad authorized on November 28, 2026 (`docs/DECISIONS.md`, "hosted diagnostic").
@@ -1005,10 +1044,44 @@ credential. The pipeline never reads `.env`: export the key variable in the shel
 the command. Hosted judges stay refused. A hosted model is never used as a silent
 fallback.
 
+## Analysis and submission (B9, B10)
+
+The charts need the `analysis` extra. Each command writes once and refuses an existing
+id:
+
+```bash
+uv run --locked --extra analysis bonsai-help analysis --assessment-id b8-blind-1 \
+  --report-id b9-b8 --judge-report b8-judge-1-report
+uv run --locked bonsai-help export-submission --spec config/submission.json
+```
+
+- `analysis` reads one arm assessment through the verified loaders and Chad's frozen
+  labels. It writes `runs/reports/<id>/`: `data.json` and five charts.
+  - `pass-rates.png`: overall pass per arm, with the 80% target.
+  - `heatmap.png`: failures by category and dimension, as counts.
+  - `agreement.png`: human/judge agreement per dimension, marked "Phase A not met; not
+    calibration".
+  - `categories.png`: category distribution after the gate.
+  - `paired.png`: failures per dimension, before and after.
+  - `--trail ASSESSMENT=LABEL` adds `trail.png`, a development chart marked diagnostic.
+- `export-submission` copies whitelisted fields only into `submission/`, with a SHA-256
+  `MANIFEST.json`: datasets, traces, gate figures, labels (decisions, never notes), judge
+  decisions and reasons, and the charts. A scan for private details refuses the whole
+  export on one hit.
+
 ## Replay demo
 
-*Not yet implemented (B10).* An offline replay of committed fixture traces that needs
-no model and no credentials.
+The replay needs no model, no credentials and no `runs/` directory. It checks every
+committed submission file against `submission/MANIFEST.json` and recomputes each
+comparison's pass rates, intervals and improvement ratio from the exported labels:
+
+```bash
+uv run --locked bonsai-help replay-submission
+```
+
+To replay one pipeline step on saved artifacts (needs the git-ignored `runs/` directory),
+run the read-only status commands: `collection-status`, `cohort-status`, `assessment
+status`, `label-status` and `judge-status`.
 
 ## Repository layout
 

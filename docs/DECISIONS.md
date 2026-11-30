@@ -5088,6 +5088,88 @@ Iteration-log records for the development rounds (these carry into the B10 itera
     far. The slot plan is fixed, so a one-task question may be narrower than the slot's
     earlier question on the same sections.
 
+- **`development-sol-v9-coll-1` ready.** 70 of 70 were valid initially, with 0 exhausted
+  and 0 unknown outcomes, and 59 were retained. Spend was $3.36. All hosted ledgers total
+  $37.43 against the $40 cap. This was the last charge to the current key.
+  - Cohort `development-sol-v9-cohort-1` (`8e5f2e2f…`, 10 per category) is frozen. All 20
+    labeled slots passed the gate, but the cohort's seeded draw does not hold 4 of them:
+    `bonsai_modeling-007`, `bonsai_project_setup-011`, `model_exploration-004` and
+    `model_exploration-008`.
+  - Assessment `dev-sol-v9-labels-1` holds the other 16 (`--count 16`, seed
+    `20261129-v9`). 14 slots are common to it and `dev-sol-v7-labels-1`; the keep
+    condition is read on those.
+
+### November 29, 2026: v9 paired labels (measured)
+
+- Chad labeled and froze `dev-sol-v9-labels-1` (16 items, 0 unresolved). On the 14 slots
+  it shares with `dev-sol-v7-labels-1` (Chad's labels; D2 included):
+
+  | 14 common paired slots, Sol, `task-v1` | Overall pass | 95% interval | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (`dev-sol-labels-1`) | 6/14 | 17.7–71.1% | 3 | 2 | 1 | 2 | 0 | 3 |
+  | v7 (`dev-sol-v7-labels-1`) | 9/14 | 35.1–87.2% | 2 | 0 | 0 | 2 | 1 | 2 |
+  | v9, one task per question (`dev-sol-v9-labels-1`) | 11/14 | 49.2–95.3% | 1 | 1 | 1 | 1 | 1 | 0 |
+
+  - On all 16 of its slots v9 passed 13 (81.3%, 54.4% to 96.0%). v4 passed 7 of the same
+    16.
+  - Its target D1 went from 2 failures to 1. Two slots began failing: one on D2 and one on
+    D1, D3 and D4 together, whose answer used a workflow specific to the schema that the
+    sections do not support (assistant's reading of Chad's reasons).
+- **Keep condition: met.** D1 failures fell (2 to 1), overall is not lower (11 against 9),
+  and no other dimension has more than 1 more failure than v7 (D2 and D3 each +1).
+- **Disclosed.** A gain of 2 on 14 slots is within the regeneration noise seen so far, and
+  the intervals overlap widely. This is a development result with paired slots. It is
+  not assessed evidence and not a course result. No assessed run of v9 exists, and none
+  can be run without a new budget.
+- **Owner decision (Chad, November 29, 2026).** He chose "Keep v9 (Recommended)". v9
+  (`prompts/generator-v9.md`, `a13b4ba6…`) is the final kept prompt of MP1, a development
+  result only: it was never run on the assessed split.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 29, 2026 | v9: one task per question (Sol, paired labels) | Fewer D1 failures from unanswered parts | v7 on 14 slots: overall 9; D1 2 | Overall 11; D1 1; own 16 slots 13/16 | Kept (Chad); development only, within regeneration noise |
+
+### November 29, 2026: wrap-up; B9 and B10 built (Chad's decisions; assistant's calls)
+
+- **Owner constraints (Chad, November 29, 2026).**
+  - "The big issues are, I can't spend anymore money on this, and time is running out."
+  - "If we need to do more runs we will have to figure out a way to not use the current
+    API key." He allowed v9 as the last charge to it ("Run v9 on it, last time").
+  - MP1 is due within 24 hours ("Within 24 hours").
+  - On a generate-then-check-and-revise pipeline: "The pipeline change will come when we do
+    the harness engineering project." MP1 stays prompt-only.
+- **Departure from the November 28 amendment (recorded, not a threshold change).** The
+  amendment's assessed stage was never run: a Sol baseline regenerated with v1.1 and a
+  Sol corrected arm on the assessed split, judged by a hosted Opus judge. There is no
+  money or time for it. So the course evidence stays the two pre-registered assessed
+  comparisons already measured with the local generator and the local judge:
+  `b8-blind-1` (v1.2, the one targeted Phase B change) and `v2-blind-1` (the v2 rewrite).
+  Both are reported as measured, and neither meets the targets. The Sol rounds (v4 to v9)
+  are development diagnostics only and are never presented as assessed evidence.
+- **B9 (assistant's call; code).** `bonsai-help analysis` writes, once, the five charts
+  and their data table for an arm assessment, from the verified loaders and Chad's frozen
+  labels: overall pass per arm, failures by category and dimension, human/judge agreement
+  (titled "Phase A not met; not calibration"), category distribution after the gate, and
+  failures per dimension before and after. Every rate is a count with its n and an exact
+  95% interval. `--trail` adds a development chart marked diagnostic. The data table holds
+  blind id, arm, category, slot and the six decisions per item, never notes or item text.
+  It needs the `analysis` extra (`uv run --locked --extra analysis`). Tests:
+  `tests/test_analysis.py`, including that exactly 0.80 reduction does not pass and that
+  an unresolved decision is refused.
+  - `b9-b8` reproduces the B8 record: baseline 0/20, corrected 3/20, ratio 0.15.
+    A trial on `v2-blind-1` reproduces the v2 record: 0/20, 2/20, ratio 0.10.
+- **B10 export (assistant's call; code).** `bonsai-help export-submission` writes the
+  curated set into `submission/`, once, from `config/submission.json`: datasets and traces
+  for every retained item of each arm's collection, gate figures per batch, Chad's labels
+  (decisions only, never notes), the judge's decisions and reasons, the B9 charts and a
+  SHA-256 manifest. Fields are whitelisted: no model names or hashes, endpoints, credential
+  sources, raw completions or judge inputs. A scan for home paths, mount paths, IP
+  addresses, `localhost` and credential-file names refuses the whole export on one hit;
+  the pinned docs' placeholder paths (`/Users/{YOUR_USER}/`) are allowed. Tests:
+  `tests/test_submission.py`.
+- **Iteration log.** `docs/ITERATION-LOG.md` gathers every prompt change from this log
+  into one table, with assessed and development rows marked apart.
+
 ## Open items (not yet decided)
 
 | ID | Item | Plan default (applies until Chad decides) |
