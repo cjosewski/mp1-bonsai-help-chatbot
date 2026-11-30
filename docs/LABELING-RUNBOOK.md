@@ -185,3 +185,45 @@ uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-label
 
 Type `freeze dev-sol-labels-1` to confirm, then tell the assistant. No judge run follows.
 Budget about 1 to 2 hours. Labeling needs no model server.
+
+## Sol v7 paired labels: `dev-sol-v7-labels-1`
+
+The same steps with the assessment id `dev-sol-v7-labels-1`. It holds 18 development items,
+`L-001` to `L-018`, written by Sol with generator v7 (v4 plus the `safety_info` non-risks
+rule). They are on the same slots and sections as `dev-sol-labels-1`, except 2 slots the
+v7 cohort did not hold, so each is a before-and-after pair with that round. The questions
+will look familiar; label each item on its own, as before.
+
+```
+uv run --locked bonsai-help label --assessment-id dev-sol-v7-labels-1 --reviewer "Chad Josewski"
+```
+
+Type `label dev-sol-v7-labels-1` to confirm. When `label-status` reports all 18 complete:
+
+```
+uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-v7-labels-1 --reviewer "Chad Josewski" --declare-blind
+```
+
+Type `freeze dev-sol-v7-labels-1` to confirm, then tell the assistant. Budget about 1 to 2
+hours. No model server is needed.
+
+## Sol v8 paired labels: `dev-sol-v8-labels-1`
+
+The same steps with the assessment id `dev-sol-v8-labels-1`. It holds 16 development items,
+`L-001` to `L-016`, written by Sol with generator v8 (v7 with the two-tips rule). They are on
+the same slots and sections as `dev-sol-labels-1`, except 4 slots the v8 cohort did not
+hold, so each is a before-and-after pair with that round. The questions will look
+familiar; label each item on its own, as before.
+
+```
+uv run --locked bonsai-help label --assessment-id dev-sol-v8-labels-1 --reviewer "Chad Josewski"
+```
+
+Type `label dev-sol-v8-labels-1` to confirm. When `label-status` reports all 16 complete:
+
+```
+uv run --locked bonsai-help freeze-human-reference --assessment-id dev-sol-v8-labels-1 --reviewer "Chad Josewski" --declare-blind
+```
+
+Type `freeze dev-sol-v8-labels-1` to confirm, then tell the assistant. Budget about 1 to 2
+hours. No model server is needed.

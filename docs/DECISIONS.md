@@ -4843,6 +4843,250 @@ Iteration-log records for the development rounds (these carry into the B10 itera
     server was down. The gate does not affect what is graded.
 - **Runs:** `development-paired-sol-v4-a` (v4) and `development-paired-sol-v5-a` (v5, the
   tips rule, `e0222605…`, retested under this method).
+- **Result: v5 (tips rule) dropped, confirmed by the paired retest.** Both reruns were 70
+  of 70 valid initially, with 0 exhausted and 0 unknown outcomes. All 20 labeled slots got
+  the labeled items' exact offered sections. Spend was $3.30 and $3.36.
+
+  | 20 labeled slots, stand-in grader | Pass without D2 | Overall | D1 | D2 | D3 | D4 | D5 | D6 | Chad's passes still passing (without D2) | Chad's failures now passing (without D2) |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | original v4 items | 11 | 3 | 2 | 11 | 0 | 2 | 0 | 5 | 7/10 | 4/10 |
+  | v4 rerun (control) | 13 | 8 | 2 | 8 | 0 | 0 | 0 | 6 | 8/10 | 5/10 |
+  | v5, tips rule | 10 | 5 | 1 | 9 | 1 | 0 | 0 | 9 | 4/10 | 6/10 |
+
+  - D6 failures rose to 9, against 5 and 6 for the two v4 draws. v5 fixed 1 of Chad's 4 D6
+    failures (L-020) but broke tips on slots that had passed.
+  - The two v4 draws differ by 2 on the pass without D2, which is the noise band for this
+    method.
+  - `prompts/generator-v5.md` is removed again. The candidate stays as the runs'
+    `prompt.md`.
+- **Decision rule for this method (assistant's call).** A candidate is kept if, on the 20
+  labeled slots, all of these hold:
+  - its pass without D2 beats the v4 control by more than 2;
+  - its target dimension has fewer failures than both v4 draws;
+  - no other dimension has more than 2 more failures than the control.
+- **Next candidate: v6 = v4 + the coverage rule** (`prompts/generator-v6.md`), run as
+  `development-paired-sol-v6-a`. Two sentences are added to the first rule:
+  - A section that only shows where something ends up, or how to check it, does not
+    document the action, and two separately documented features do not show that one
+    works on the other's result.
+  - Such a part is left out of the question, or the answer says the documentation does
+    not describe it and names a route.
+  - Target: D1 on L-001 and L-014.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | v5 tips rule, paired retest (Sol) | Fewer D6 failures on Chad's failed slots | v4 draws: pass without D2 11, 13; D6 5, 6 | Pass without D2 10; D6 9 | Dropped (confirmed) |
+
+### November 28, 2026: v6 (coverage rule) dropped by the paired retest
+
+- `development-paired-sol-v6-a` was 70 of 70 valid initially, with 0 exhausted and 0
+  unknown outcomes. Spend was $3.35, and the hosted ledgers total $26.91 against the $40
+  cap (overstated by the earlier refusals).
+
+  | 20 labeled slots, stand-in grader | Pass without D2 | Overall | D1 | D2 | D3 | D4 | D5 | D6 | Chad's passes still passing | Chad's failures now passing |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | original v4 items | 11 | 3 | 2 | 11 | 0 | 2 | 0 | 5 | 7/10 | 4/10 |
+  | v4 rerun (control) | 13 | 8 | 2 | 8 | 0 | 0 | 0 | 6 | 8/10 | 5/10 |
+  | v6, coverage rule | 13 | 6 | 1 | 10 | 1 | 1 | 0 | 5 | 6/10 | 7/10 |
+
+- **Dropped.** Its target D1 has fewer failures than both v4 draws (1 against 2 and 2),
+  but its pass without D2 equals the control (13), short of the "more than 2" margin.
+  - It turned 7 of Chad's 10 failures into passes, against 5 for the control. But only 6
+    of his 10 passes still passed, against 8.
+  - The candidate stays as the run's `prompt.md` (`b2f12528…`), and
+    `prompts/generator-v6.md` is removed.
+- **What two candidates show.** On 20 slots, one small change moves the net count by about
+  ±2, which equals the run-to-run noise. Fixes on failed slots come with about the same
+  number of new failures on passing slots.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 28, 2026 | v6 coverage rule, paired retest (Sol) | Fewer D1 failures on Chad's failed slots | v4 draws: pass without D2 11, 13; D1 2, 2 | Pass without D2 13; D1 1 | Dropped: target met, net unchanged |
+
+### November 28, 2026: paired labels for v7 (Chad's decision)
+
+- **Owner decision (Chad, November 28, 2026).** Asked how to continue after two candidates
+  landed inside the noise, he chose "You label the paired items (Recommended)".
+  - The next change is labeled by Chad on the same 20 slots as `dev-sol-labels-1`.
+  - His before-and-after labels on identical slots are the measure, and they are the only
+    way to measure D2.
+- **Candidate: v7 = v4 + the `safety_info` non-risks rule** (`prompts/generator-v7.md`,
+  `74ec244a…`). One sentence follows the read-only sentence of the safety rule:
+  - a skipped or unfinished step, a method or option the steps do not use, or a wrong pick
+    that one more click undoes is not a risk;
+  - name harm the steps can do to the model or the user's work, with its precaution.
+  - Target: D2 (Chad failed 3 of 20 there).
+- **Paired selection (assistant's call; code).** `assessment create --match-slots-of
+  ASSESSMENT` selects, from each source cohort, exactly the items on the slots the named
+  assessment selected (selection `matched-slots-v1`).
+  - `--count` must equal that number of slots, and exclusions are refused.
+  - A slot with no retained item is a shortfall, refused and never padded.
+  - The pairing is pinned by the named assessment's seal, and `load_assessment`
+    re-derives it.
+  - Tests:
+    - `test_matched_selection_takes_exactly_the_same_slots`;
+    - `test_matched_selection_usage_rules`;
+    - `test_matched_shortfall_is_refused_never_padded`;
+    - `test_a_changed_matched_assessment_invalidates_the_pairing`.
+  - A mutation that ignores the slots fails 3 tests. The pin re-check is a second guard
+    behind the seal check, which a changed manifest already fails.
+- **The collection:** `development-sol-v7-coll-1`, with v7, seed 2029 and one batch. That
+  reproduces the plan, slots and `task-v1` sections of `development-sol-coll-1`.
+  - It needs the local embedding server for its gate.
+  - Then cohort `development-sol-v7-cohort-1` and assessment `dev-sol-v7-labels-1`, with
+    `--match-slots-of dev-sol-labels-1 --count 20`.
+- **Disclosed limit:** Chad has seen these slots' questions in their v4 form, so the second
+  labeling is not blind to the topic. It stays blind to the prompt version and the run.
+- **`development-sol-v7-coll-1` ready.** 70 of 70 were valid initially, with 0 exhausted
+  and 0 unknown outcomes, and 58 were retained. Its batch seed equals the labeled batch's.
+  - All 20 labeled slots were retained, with identical offered sections. Spend was $3.55,
+    and all hosted ledgers total $30.46 against the $40 cap.
+  - Cohort `development-sol-v7-cohort-1` (`86cfe4e2…`, 10 per category) is frozen.
+    Because the cohort draws by a seed from the collection id, it does not hold 2 of the
+    20 slots: `model_exploration-012` (L-010, which Chad passed) and
+    `bonsai_project_setup-004` (L-017, which he failed on D2). The first create refused
+    them as a shortfall.
+- **Allowed missing slots (assistant's call; code).**
+  - `--allow-missing-slots`, with `--match-slots-of` and one cohort only, records the
+    slots the cohort lacks in `selection.missing_slots`, instead of refusing them.
+  - A matched count is the number of slots present, not a multiple of 5. Load re-derives
+    it and refuses if the missing set changes.
+  - Test: `test_allowed_missing_slots_are_recorded_and_re_derived`.
+- **`dev-sol-v7-labels-1` created** with `--cohort development-sol-v7-cohort-1 --count 18
+  --seed 20261129-v7 --match-slots-of dev-sol-labels-1 --allow-missing-slots`. It is a
+  `development` assessment, pinned to `bonsai-rubric-v1`, and only its blind summary was
+  read.
+  - The comparison is on those 18 slots, where v4 passed 9 by Chad's labels.
+
+### November 29, 2026: v7 paired labels (measured)
+
+- **Labels.** Chad labeled and froze `dev-sol-v7-labels-1`: 18 items, 0 unresolved,
+  declared blind. Before freezing he corrected L-001 to L-005 himself with `label --amend
+  --supersedes`. The join to slots used `key.json` after the freeze.
+- **Paired result on the same 18 slots (Chad's labels both times):**
+
+  | 18 paired slots, Sol, `task-v1` | Overall pass | 95% interval | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (`dev-sol-labels-1`) | 9/18 | 26–74% | 3 | 2 | 1 | 2 | 0 | 4 |
+  | v7, `safety_info` non-risks (`dev-sol-v7-labels-1`) | 12/18 | 41–87% | 2 | 0 | 0 | 2 | 1 | 3 |
+
+  - 5 slots went from failing to passing, and 2 from passing to failing.
+  - Its target D2 went from 2 failures to 0: both D2 failures were fixed, and no slot
+    began failing D2.
+  - The other dimensions moved by one slot each way: D1 +2/−1, D3 +1/−0, D4 +1/−1,
+    D5 +0/−1, D6 +2/−1.
+- **Reading (assistant's call).**
+  - The overall gain of 3 is the same size as the change that merely regenerating v4
+    produced under the stand-in grader on these slots: 5 fixed and 2 broken out of 10
+    each. So the overall gain cannot be separated from regeneration noise without Chad's
+    labels on a v4 rerun.
+  - The D2 result is specific to the change's target. That supports v7, but on 2 slots.
+- **Owner decision (Chad, November 29, 2026).** He chose "Keep v7 as the new base
+  (Recommended)".
+  - v7 (`prompts/generator-v7.md`, `74ec244a…`) is the last kept prompt, and the next
+    changes build on it.
+  - Disclosed: the overall +3 is within the regeneration noise seen on these slots. The D2
+    fix is the specific effect.
+
+| Date | Change | Hypothesis | Before | After | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Nov 29, 2026 | v7: `safety_info` non-risks rule (Sol, paired labels) | Fewer D2 failures | v4 on 18 slots: overall 9; D2 2 | Overall 12; D2 0 | Kept (Chad); overall gain within regeneration noise |
+
+### November 29, 2026: v8 (two tips) pre-registered
+
+- **Why this change (assistant's analysis of Chad's frozen `dev-sol-v7-labels-1` labels).**
+  - 6 of v7's 18 paired slots fail. Three fail only D6: their tip repeats the steps, and
+    two of those three have one tip only.
+  - The outside-claims rule proposed earlier targets a slot that fails only D4 and a slot
+    that fails D1 and D4. It could reach at most 13 of 18.
+  - D6 passes when any one tip is specific and new (rubric, borderline note 1). So asking
+    for more than one tip, each of a different kind, gives each item more chances to pass.
+- **Owner decision (Chad, November 29, 2026).** He chose "Two tips, different kinds
+  (Recommended)" for v8. On the budget he chose "Run 2 rounds, decide later
+  (Recommended)": the remaining cap is used for development rounds, and the assessed
+  stage will need a cap raise, asked before it starts.
+- **Candidate: v8 = v7 + one change to the tips rule** (`prompts/generator-v8.md`,
+  `c5a9f78d…`).
+  - It asks for two or three tips specific to the task, each of a different kind (when to
+    use it, what to watch for, a faster route the sections show), and none that the steps
+    already say. v7 asked for at least one.
+  - It differs from the dropped Sol v5 tips rule, which checked each tip against the whole
+    item and took a tip from another offered section when the cited ones had nothing new.
+- **The round:** collection `development-sol-v8-coll-1` (v8, seed 2029, one batch), cohort
+  `development-sol-v8-cohort-1`, and assessment `dev-sol-v8-labels-1` with
+  `--match-slots-of dev-sol-labels-1 --allow-missing-slots`. Chad labels it.
+- **Keep condition (written before the run).** Compared on the slots both `dev-sol-v7-labels-1`
+  and `dev-sol-v8-labels-1` hold:
+  - D6 failures fall (v7 has 3 on its 18 slots);
+  - overall passes are not lower than v7's on those slots;
+  - no other dimension has more than 1 more failure than v7.
+  - Disclosed: on about 18 slots, gains of 3 or fewer are within the regeneration noise
+    seen so far. The cohort draws by a seed from the collection id, so it may hold a
+    different subset of the 20 labeled slots than v7's cohort.
+
+- **`development-sol-v8-coll-1` ready.** 70 of 70 were valid initially, with 0 exhausted
+  and 0 unknown outcomes, and 62 were retained. Spend was $3.62, and all hosted ledgers
+  total $34.07 against the $40 cap.
+  - Cohort `development-sol-v8-cohort-1` (`0fd4151e…`, 10 per category) is frozen. All 20
+    labeled slots passed the gate, but the cohort's seeded draw does not hold 4 of them:
+    `bonsai_project_setup-004`, `files_versions_troubleshooting-013`,
+    `ifc_data_and_materials-006` and `model_exploration-014`.
+  - Assessment `dev-sol-v8-labels-1` holds the other 16 (`--count 16`, seed
+    `20261129-v8`), with the 4 recorded as missing slots. 15 slots are common to it and
+    `dev-sol-v7-labels-1`; the keep condition is read on those.
+
+### November 29, 2026: v8 paired labels (measured)
+
+- Chad labeled and froze `dev-sol-v8-labels-1` (16 items, 0 unresolved). On the 15 slots
+  it shares with `dev-sol-v7-labels-1` (Chad's labels; D2 included):
+
+  | 15 common paired slots, Sol, `task-v1` | Overall pass | D1 | D2 | D3 | D4 | D5 | D6 |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | v4 (`dev-sol-labels-1`) | 8/15 | 2 | 2 | 0 | 1 | 0 | 3 |
+  | v7 (`dev-sol-v7-labels-1`) | 10/15 | 2 | 0 | 0 | 2 | 1 | 2 |
+  | v8, two tips (`dev-sol-v8-labels-1`) | 7/15 | 3 | 2 | 0 | 2 | 3 | 0 |
+
+  - On all 16 of its slots v8 passed 8, with 0 D6 failures (v4 on the same 16: 9 passed,
+    3 D6 failures).
+  - Its target D6 went from 2 failures to 0 on the common slots. Both were fixed, and no
+    slot began failing D6.
+  - Overall fell from 10 to 7. New failures: D5 on 2 slots, D2 on 2 and D1 on 1. Chad's
+    reasons for them concern context prerequisites, safety risks and answer parts, not
+    the tips (assistant's reading).
+- **Keep condition: not met.** Overall is lower than v7's (7 against 10), and D5 and D2
+  each have 2 more failures than v7, past the +1 allowed.
+- Spend: all hosted ledgers total $34.07 against the $40 cap; one more round fits.
+
+- **Owner decision (Chad, November 29, 2026).** After the results he wrote: "I wonder if
+  the criteria are too complex to answer all at once. The answers are alot for all the
+  pieces to align. Even for me." On the assistant's proposal of a one-task rule on v7, he
+  answered: "Yes. Let's go to one-task."
+  - v8 is dropped, as the keep rule says. v7 stays the last kept prompt. The candidate is
+    kept as `runs/development-sol-v8-coll-1-b01/prompt.md` (`c5a9f78d…`), and
+    `prompts/generator-v8.md` is removed.
+  - Reading (assistant's call): v7 passes each dimension on 87–100% of the common slots,
+    but an item passes only if all six do, so overall is about the product (about 61%,
+    observed 10/15). All three of v8's D1 failures were a part of the question left
+    unanswered.
+
+### November 29, 2026: v9 (one task per question) pre-registered
+
+- **Candidate: v9 = v7 + one change to the first rule** (`prompts/generator-v9.md`,
+  `a13b4ba6…`). v7 allowed several parts when the sections covered every part; v9 asks
+  about one task with one result the user wants, not several tasks or a task and its
+  background. It differs from v3's C1, which limited each item to one task per section,
+  not the question to one task.
+- **The round:** collection `development-sol-v9-coll-1` (v9, seed 2029, one batch), cohort
+  `development-sol-v9-cohort-1`, and assessment `dev-sol-v9-labels-1` with
+  `--match-slots-of dev-sol-labels-1 --allow-missing-slots`. Chad labels it.
+- **Keep condition (written before the run).** Compared on the slots both
+  `dev-sol-v7-labels-1` and `dev-sol-v9-labels-1` hold:
+  - D1 failures fall;
+  - overall passes are not lower than v7's on those slots;
+  - no other dimension has more than 1 more failure than v7.
+  - Disclosed: gains or losses of about 3 slots are within the regeneration noise seen so
+    far. The slot plan is fixed, so a one-task question may be narrower than the slot's
+    earlier question on the same sections.
 
 ## Open items (not yet decided)
 

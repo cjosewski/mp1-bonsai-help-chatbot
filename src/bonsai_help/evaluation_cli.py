@@ -201,6 +201,15 @@ def add_commands(commands) -> None:
         help="leave out the items this assessment selected (repeatable)",
     )
     sub.add_argument(
+        "--match-slots-of",
+        help="select exactly the items on the slots this assessment selected (paired labels)",
+    )
+    sub.add_argument(
+        "--allow-missing-slots",
+        action="store_true",
+        help="with --match-slots-of: record slots the cohort lacks instead of refusing",
+    )
+    sub.add_argument(
         "--rubric", type=Path, help=f"rubric, which must be chad_accepted (default {RUBRIC})"
     )
     sub = actions.add_parser("status", help="verify an assessment; blind totals and pins only")
@@ -473,6 +482,8 @@ def _dispatch(args, root: Path) -> tuple[dict, int]:
             doc_config=_doc_config(),
             fixtures_dir=_fixtures(),
             exclude=args.exclude_assessment,
+            match_slots_of=args.match_slots_of,
+            allow_missing_slots=args.allow_missing_slots,
         )
         return _blind_summary(root, args.assessment_id), 0
     if command == "assessment":

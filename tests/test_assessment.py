@@ -534,3 +534,121 @@ def test_cited_sections_are_section_references(root, accepted):
     for blind in load(root).queue:
         assert all(isinstance(c, CitedSection) for c in blind.cited_sections)
         assert blind.quotes
+
+
+# Paired selection (Chad, November 28, 2026): the same slots, labeled before and after.
+
+
+def slot_ids(root, assessment_id, cohort_id):
+    items = {i["item_id"]: i for i in cohort_items(root, cohort_id)}
+    return {
+        items[v["item_id"]]["slot_id"] for v in assessment.load_key(root, assessment_id).values()
+    }
+
+
+def test_matched_selection_takes_exactly_the_same_slots(root, accepted):
+    first = create(root, accepted, "before", seed="before-seed")
+    paired = create(
+        root,
+        accepted,
+        "after",
+        cohorts=(CORRECTED,),
+        seed="after-seed",
+        match_slots_of="before",
+    )
+    assert slot_ids(root, "after", CORRECTED) == slot_ids(root, "before", BASELINE)
+    assert len(slot_ids(root, "after", CORRECTED)) == 20
+    assert paired["selection"]["algorithm"] == assessment.MATCHED
+    assert paired["selection"]["matched"] == [
+        {"assessment_id": "before", "sha256": first["sha256"]}
+    ]
+    load(root, "after")
+
+
+def test_matched_selection_usage_rules(root, accepted):
+    create(root, accepted, "before")
+    with pytest.raises(UsageError, match="20 matched slots"):
+        create(root, accepted, "after", cohorts=(CORRECTED,), count=25, match_slots_of="before")
+    with pytest.raises(UsageError, match="excluded"):
+        create(
+            root,
+            accepted,
+            "after",
+            cohorts=(CORRECTED,),
+            match_slots_of="before",
+            exclude=["before"],
+        )
+    with pytest.raises(AssessmentError, match="no assessment"):
+        create(root, accepted, "after", cohorts=(CORRECTED,), match_slots_of="missing")
+    assert not (root / "assessments/after").exists()
+
+
+def test_matched_shortfall_is_refused_never_padded():
+    items = [{"item_id": f"i{n}", "slot_id": f"s{n}"} for n in range(3)]
+    assert [i["item_id"] for i in assessment._select_matched("c", items, {"s0", "s2"})] == [
+        "i0",
+        "i2",
+    ]
+    with pytest.raises(AssessmentError, match="s9.*never padded"):
+        assessment._select_matched("c", items, {"s0", "s9"})
+    with pytest.raises(AssessmentError, match="two items on one slot"):
+        assessment._select_matched("c", items + [{"item_id": "i9", "slot_id": "s0"}], {"s0"})
+
+
+def test_a_changed_matched_assessment_invalidates_the_pairing(root, accepted):
+    create(root, accepted, "before")
+    create(root, accepted, "after", cohorts=(CORRECTED,), match_slots_of="before")
+    path = root / "assessments/before/manifest.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["created_at"] = "2026-01-01T00:00:00+00:00"
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    with pytest.raises(AssessmentError, match="changed"):
+        load(root, "after")
+
+
+def test_allowed_missing_slots_are_recorded_and_re_derived(root, accepted, monkeypatch):
+    create(root, accepted, "before", cohorts=(DEVELOPMENT,))
+    before = slot_ids(root, "before", DEVELOPMENT)
+    gone = sorted(before)[:2]
+    real = assessment._source
+    matched = assessment._matched_slots(root, ["before"])
+    real_matched = assessment._matched_slots
+    monkeypatch.setattr(assessment, "_matched_slots", lambda *a: matched)
+
+    def without(root_, cohort_id):
+        source, items = real(root_, cohort_id)
+        if cohort_id == DEVELOPMENT:
+            items = [i for i in items if i["slot_id"] not in gone]
+        return source, items
+
+    monkeypatch.setattr(assessment, "_source", without)
+    with pytest.raises(AssessmentError, match="never padded"):
+        create(root, accepted, "after", cohorts=(DEVELOPMENT,), match_slots_of="before")
+    with pytest.raises(UsageError, match="18 matched slots"):
+        create(
+            root,
+            accepted,
+            "after",
+            cohorts=(DEVELOPMENT,),
+            match_slots_of="before",
+            allow_missing_slots=True,
+        )
+    made = create(
+        root,
+        accepted,
+        "after",
+        cohorts=(DEVELOPMENT,),
+        count=18,
+        match_slots_of="before",
+        allow_missing_slots=True,
+    )
+    assert made["selection"]["missing_slots"] == gone
+    assert slot_ids(root, "after", DEVELOPMENT) == before - set(gone)
+    load(root, "after")
+    with pytest.raises(UsageError, match="only to a matched"):
+        create(root, accepted, "x", allow_missing_slots=True)
+    # A recorded gap that the cohort no longer shows is refused on load.
+    monkeypatch.setattr(assessment, "_source", real)
+    monkeypatch.setattr(assessment, "_matched_slots", real_matched)
+    with pytest.raises(AssessmentError, match="missing slots differ"):
+        load(root, "after")

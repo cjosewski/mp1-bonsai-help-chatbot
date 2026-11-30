@@ -60,6 +60,11 @@ from bonsai_help.setup import SetupProfiles
 from bonsai_help.tracing import digest, now, read_json, run_directory
 
 ALGORITHM = "sha256-stratified-v2"
+# Paired selection (Chad, November 28, 2026, "You label the paired items"): from each
+# source, exactly the items on the slots that a named earlier assessment selected, so the
+# same slots can be labeled before and after a prompt change. A slot with no retained item
+# is a shortfall, refused and never padded.
+MATCHED = "matched-slots-v1"
 DEVELOPMENT_MINIMUM = 5
 ASSESSED_PURPOSES = ("baseline", "corrected")
 KINDS = {"assessed": "arm", "development": "development"}
@@ -397,6 +402,73 @@ def _excluded(root: Path, assessment_ids: list[str]) -> tuple[set[tuple[str, str
     return pairs, pins
 
 
+def _matched_slots(root: Path, assessment_ids: list[str]) -> tuple[set[str], list[dict]]:
+    """The slot ids the named assessments selected (read from their keys), and their pins."""
+    slots: set[str] = set()
+    pins: list[dict] = []
+    for assessment_id in assessment_ids:
+        directory, manifest = _manifest(root, assessment_id)
+        key = _read_key(root, directory, manifest)
+        records: dict[tuple[int, str], dict] = {}
+        for index, source in enumerate(manifest["sources"]):
+            _, items = _source(root, source["cohort_id"])
+            records |= {(index, i["item_id"]): i for i in items}
+        try:
+            slots |= {records[(e["source_index"], e["item_id"])]["slot_id"] for e in key.values()}
+        except KeyError:
+            raise AssessmentError(
+                f"assessment {assessment_id}: a selected item is not in its cohort; {INSPECT}"
+            ) from None
+        pins.append({"assessment_id": assessment_id, "sha256": manifest["sha256"]})
+    return slots, pins
+
+
+def _select_matched(
+    cohort_id: str, items: list[dict], slots: set[str], missing_slots: list[str] = ()
+) -> list[dict]:
+    """The items on `slots`; `missing_slots` are recorded as absent and must stay absent."""
+    chosen = sorted((i for i in items if i["slot_id"] in slots), key=lambda i: i["item_id"])
+    found = {i["slot_id"] for i in chosen}
+    if len(found) != len(chosen):
+        raise AssessmentError(f"cohort {cohort_id} holds two items on one slot; {INSPECT}")
+    missing = sorted(slots - found)
+    if missing_slots and missing != sorted(missing_slots):
+        raise AssessmentError(
+            f"cohort {cohort_id}: the missing slots differ from the recorded ones; {INSPECT}"
+        )
+    if missing and not missing_slots:
+        raise AssessmentError(
+            f"matched selection shortfall in cohort {cohort_id}: no item on slot(s) "
+            f"{', '.join(missing)}; a shortfall is refused, never padded"
+        )
+    return chosen
+
+
+def _picks(root: Path, selection: dict, loaded: list) -> list[tuple[int, dict]]:
+    """The selected (source index, record) pairs, re-derived from the recorded selection."""
+    if selection["algorithm"] == MATCHED:
+        slots, pins = _matched_slots(root, [p["assessment_id"] for p in selection["matched"]])
+        if pins != selection["matched"]:
+            raise AssessmentError("a matched assessment changed since this selection")
+        return [
+            (index, record)
+            for index, (source, items) in enumerate(loaded)
+            for record in _select_matched(
+                source["cohort_id"], items, slots, selection.get("missing_slots", [])
+            )
+        ]
+    ids = [pin["assessment_id"] for pin in selection["excluded"]]
+    excluded, pins = _excluded(root, ids)
+    if pins != selection["excluded"]:
+        raise AssessmentError("an excluded assessment changed since this selection")
+    count, seed = selection["count_per_source"], selection["seed"]
+    return [
+        (index, record)
+        for index, (source, items) in enumerate(loaded)
+        for record in _select(seed, source["cohort_id"], items, count, excluded)
+    ]
+
+
 def create_assessment(
     root: Path,
     assessment_id: str,
@@ -409,14 +481,30 @@ def create_assessment(
     doc_config: DocSources,
     fixtures_dir: Path,
     exclude: list[str] | tuple[str, ...] = (),
+    match_slots_of: str | None = None,
+    allow_missing_slots: bool = False,
 ) -> dict:
-    """Select, write and seal a new assessment; every refusal comes before any write."""
+    """Select, write and seal a new assessment; every refusal comes before any write.
+
+    With `match_slots_of`, each source gives exactly its items on the slots that assessment
+    selected (`MATCHED`); `count` must equal that number of slots, and `exclude` is refused.
+    """
     root = Path(root)
     directory = _directory(root, assessment_id)
     if directory.exists():
         raise AssessmentError(f"assessment {assessment_id!r} already exists; choose a new id")
     cohort_ids, exclude = list(cohort_ids), list(exclude)
-    _check_usage(cohort_ids, count, seed, exclude)
+    if match_slots_of is None:
+        if allow_missing_slots:
+            raise UsageError("missing slots apply only to a matched selection")
+        _check_usage(cohort_ids, count, seed, exclude)
+    else:
+        # A matched count follows the named assessment's slots, not the multiple-of-5 rule.
+        _check_usage(cohort_ids, len(CATEGORIES), seed, exclude)
+        if type(count) is not int or count <= 0:
+            raise UsageError("count must be a positive integer")
+        if allow_missing_slots and len(cohort_ids) != 1:
+            raise UsageError("missing slots may be allowed for one cohort only")
     rubric = _load_rubric(rubric_path)
     if rubric.status != ACCEPTED:
         raise AssessmentError(
@@ -428,12 +516,31 @@ def create_assessment(
     kind = _kind(sources)
     _check_minimum(kind, count, rubric)
     _fixtures(doc_config, fixtures_dir)
-    excluded, pins = _excluded(root, exclude)
-    picks = [
-        (index, record)
-        for index, (source, items) in enumerate(loaded)
-        for record in _select(seed, source["cohort_id"], items, count, excluded)
-    ]
+    if match_slots_of is not None:
+        if exclude:
+            raise UsageError("a matched selection takes no excluded assessments")
+        slots, matched = _matched_slots(root, [match_slots_of])
+        present = {i["slot_id"] for _, items in loaded for i in items} & slots
+        missing = sorted(slots - present) if allow_missing_slots else []
+        if count != len(slots) - len(missing):
+            raise UsageError(f"count must equal the {len(slots) - len(missing)} matched slots")
+        selection = {
+            "algorithm": MATCHED,
+            "seed": seed,
+            "count_per_source": count,
+            "excluded": [],
+            "matched": matched,
+            "missing_slots": missing,
+        }
+    else:
+        _, pins = _excluded(root, exclude)
+        selection = {
+            "algorithm": ALGORITHM,
+            "seed": seed,
+            "count_per_source": count,
+            "excluded": pins,
+        }
+    picks = _picks(root, selection, loaded)
     ordered = _ordered(seed, picks)
     blind_ids = _blind_ids(len(ordered))
     queue: list[BlindItem] = []
@@ -463,12 +570,7 @@ def create_assessment(
         "kind": kind,
         "created_at": now(),
         "sources": sources,
-        "selection": {
-            "algorithm": ALGORITHM,
-            "seed": seed,
-            "count_per_source": count,
-            "excluded": pins,
-        },
+        "selection": selection,
         "display_order": blind_ids,
         "queue_sha256": _file_sha(queue_bytes),
         "key_sha256": _file_sha(key_bytes),
@@ -550,24 +652,15 @@ def load_assessment(
     queue = _queue(directory, manifest)
     pinned = _pinned_rubric(directory, manifest)
     selection = manifest["selection"]
-    if selection.get("algorithm") != ALGORITHM:
+    if selection.get("algorithm") not in (ALGORITHM, MATCHED):
         raise AssessmentError(f"unknown selection algorithm; {INSPECT}")
     loaded = [_source(root, s["cohort_id"]) for s in manifest["sources"]]
     if [source for source, _ in loaded] != manifest["sources"]:
         raise AssessmentError("source cohort or collection identity changed since the selection")
     if _kind(manifest["sources"]) != manifest["kind"]:
         raise AssessmentError(f"assessment kind changed; {INSPECT}")
-    ids = [pin["assessment_id"] for pin in selection["excluded"]]
-    excluded, pins = _excluded(root, ids)
-    if pins != selection["excluded"]:
-        raise AssessmentError("an excluded assessment changed since this selection")
-    count, seed = selection["count_per_source"], selection["seed"]
-    picks = [
-        (index, record)
-        for index, (source, items) in enumerate(loaded)
-        for record in _select(seed, source["cohort_id"], items, count, excluded)
-    ]
-    expected = [_content(record) for _, record in _ordered(seed, picks)]
+    picks = _picks(root, selection, loaded)
+    expected = [_content(record) for _, record in _ordered(selection["seed"], picks)]
     actual = [entry.model_dump(mode="json", exclude={"blind_id", "setup"}) for entry in queue]
     if actual != expected:
         raise AssessmentError("assessment queue differs from its source cohorts; inspect it")
