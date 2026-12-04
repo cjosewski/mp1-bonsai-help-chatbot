@@ -1,0 +1,16 @@
+{
+  "comparisons": [
+    {
+      "name": "b8",
+      "assessment_id": "b8-blind-1",
+      "judge_run_id": "b8-judge-1",
+      "report_id": "b9-b8"
+    },
+    {
+      "name": "v2",
+      "assessment_id": "v2-blind-1",
+      "judge_run_id": "v2-judge-1",
+      "report_id": "b9-v2"
+    }
+  ]
+}

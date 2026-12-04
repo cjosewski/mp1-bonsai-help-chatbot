@@ -31,6 +31,7 @@ from bonsai_help.checks import load_lexicons
 from bonsai_help.config import REPOSITORY, load_config, load_prompt
 from bonsai_help.doc_sources import ConfigError
 from bonsai_help.doc_sources import load_config as load_doc_sources
+from bonsai_help.hosted import SPEND_DIR, CappedClient, CostCapReached
 from bonsai_help.model_client import EmbeddingClient, InstructorClient
 from bonsai_help.sampler import FixtureError, SamplerError
 from bonsai_help.schemas import GenerationOutput
@@ -145,6 +146,10 @@ class _Secrets:
 
     def embedding_key(self, config) -> str:
         value = config.embedding_api_key()
+        if config.hosted and value == config.api_key():
+            # Defence in depth behind the config rule: the billable hosted key never goes
+            # to the embedding server.
+            raise ValueError("the hosted chat key cannot be sent to the embedding endpoint")
         self.values.append(value)
         return value
 
@@ -174,6 +179,9 @@ def _run(args, transport) -> int:
     secrets = _Secrets()
     try:
         result, code = _dispatch(args, secrets, transport)
+    except CostCapReached as error:
+        # The run was checkpointed `interrupted` before the refused request started.
+        return _error(secrets, f"{error}; the evidence is kept", 4, error)
     except KeyboardInterrupt as error:
         if _notes(error):  # e.g. the interrupted checkpoint failed: resume may refuse the run
             return _error(secrets, "interrupted", 130, error)
@@ -238,6 +246,22 @@ def _error(secrets: _Secrets, message: str, code: int, error: BaseException | No
     return code
 
 
+def _capped(config, client, ledger_name: str):
+    """The hosted path's client goes behind its enforced cost caps; a local one is as is."""
+    if not config.hosted:
+        return client
+    return CappedClient(
+        client,
+        ledger_dir=config.artifact_path() / SPEND_DIR,
+        run_id=ledger_name,
+        cap_usd=config.cost_cap_usd,
+        total_cap_usd=config.total_cost_cap_usd,
+        price_in=config.price_input_usd_per_mtok,
+        price_out=config.price_output_usd_per_mtok,
+        max_tokens=config.max_tokens,
+    )
+
+
 def _generator(config, secrets, transport) -> InstructorClient:
     return InstructorClient(
         base_url=config.base_url,
@@ -248,6 +272,7 @@ def _generator(config, secrets, transport) -> InstructorClient:
         max_tokens=config.max_tokens,
         temperature=config.temperature,
         enable_thinking=config.enable_thinking,
+        reasoning_effort=config.reasoning_effort,
         response_model=GenerationOutput,
         _transport=transport,
     )
@@ -313,9 +338,11 @@ def _dispatch(args, secrets: _Secrets, transport) -> tuple[dict | str, int]:
         collection.policy(args.target_retained, args.batch_count, args.max_batches)
         load_prompt(config)  # a bad prompt fails before the credential is read
         with (
-            _generator(config, secrets, transport) as client,
+            _generator(config, secrets, transport) as local,
             _embedder(config, secrets, transport) as embedder,
         ):
+            # One spend ledger for the whole collection: its cap covers every batch.
+            client = _capped(config, local, args.collection_id)
             summary = collection.collect(
                 config,
                 args.collection_id,
@@ -338,7 +365,8 @@ def _dispatch(args, secrets: _Secrets, transport) -> tuple[dict | str, int]:
     )
     doc_config = load_doc_sources(collection.DOC_SOURCES)
     run_directory(config.artifact_path(), args.run_id)  # a bad ID fails before the key is read
-    with _generator(config, secrets, transport) as client:
+    with _generator(config, secrets, transport) as local:
+        client = _capped(config, local, args.run_id)
         manifest = generate.generate_run(
             config,
             prompt,

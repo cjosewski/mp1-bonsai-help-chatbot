@@ -1116,6 +1116,8 @@ def test_frozen_judge_identity_covers_the_render_path():
     assert {"calibration", "acceptance", "stats"} <= exempt
     assert {"docs_index", "schemas", "doc_sources", "setup"} <= frozen
     assert {"checks", "gate", "sampler", "generate", "model_client", "evaluation_schemas"} <= frozen
+    # The section selector plans what every item is offered (retrieval amendment).
+    assert "retrieval" in frozen
     # Outside both lists: modules the judge never reaches.
     for name in ("cli", "evaluation_cli", "collection_report", "lexicons", "gold", "setup_review"):
         assert name not in closure

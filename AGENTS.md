@@ -122,7 +122,12 @@ As of November 23, 2026, **MP1's scope is revised** (Chad: "This plan is approve
 MP1 as needed."; details in `docs/DECISIONS.md`). MP1 creates and evaluates data: one
 generation prompt, parameterized by category and setup profile, writes each seven-field
 item from pinned doc sections, grounded from the baseline on; Phase B is one targeted,
-pre-registered change to that prompt. The help chatbot, the doc tools `search_docs` and
+pre-registered change to that prompt. Amended November 28, 2026 (Chad, "Approve the plan
+with your recommendations on A through E"; `docs/DECISIONS.md`): the corrected pipeline
+also uses task-matched section selection (`selector: task-v1`), and from 17:10 EST a hosted
+GPT generator and a hosted Opus judge, under their own plan. Phase B's prompt change is
+measured against a baseline built with the same selector and generator, and no threshold
+changes. The help chatbot, the doc tools `search_docs` and
 `get_doc_section`, the security pass and the gold set move to Mini Project 4. **B3 is
 withdrawn from MP1**: the gold tooling, its tests and the 6 published items stay, frozen,
 and the gold rules above still bind anything touching `reference/gold/` or `data/gold/`.
@@ -155,18 +160,23 @@ As of November 24, 2026, **B5 (rubric and baseline run) is done**:
 - **Cohort.** On Chad's "Freeze the cohort", cohort `baseline-b5-cohort-1` is frozen
   from it: 50 items, 10 per category. The cohort and its collection are read only.
 - **Prompts.** `prompts/generator-v1.md` is frozen, and the Phase B correction changes
-  v1.1.
+  v1.1. The November 28 amendment builds the corrected arm on the last kept prompt (v4
+  today) instead, against a baseline regenerated with v1.1 under the same selector and
+  generator.
 - **Report.** The `stats` code for the 95% intervals and `collection-report` (B5 plan
   Task 3) are built, and the gate is frozen until the Phase B comparison (`checks.py`,
   `gate.py`, `sampler.py`, the quote and lexicon rules; `tests/test_gate_freeze.py`).
+  The amendment leaves these files byte-identical. Section selection moved to
+  `retrieval.py`, which is added to a dated freeze before any assessed collection.
 
-As of November 24, 2026, **B6 (baseline human labels) is next, and its tooling is built**:
+As of November 25, 2026, **B6 (baseline human labels) is done**: Chad labeled and froze
+assessment `b6-labels-1` (30 items, 0 unresolved). Its tooling:
 `bonsai-help assessment create | status`, `label`, `label-status` and
 `freeze-human-reference`, with the modules `evaluation_schemas`, `assessment`, `labels`,
 `human_reference` and `evaluation_cli`. The plan is
 `docs/superpowers/plans/2026-11-24-b6-labels.md`, and the calls and Chad's answers are in
-`docs/DECISIONS.md`. On Chad's go-ahead the assistant created assessment `b6-labels-1`
-(30 items); no label has been entered.
+`docs/DECISIONS.md`. Chad's labeling steps are in `docs/LABELING-RUNBOOK.md`, and he
+asked that this interactive method be used for all later labeling (November 25, 2026).
 - **Count.** B6 labels 30 of the 50 cohort items, and the other 20 stay unselected for
   B8's blind mixed queue.
 - **Who runs what.** The assistant may run `assessment create` on Chad's go-ahead and
@@ -188,16 +198,17 @@ As of November 24, 2026, **B6 (baseline human labels) is next, and its tooling i
 - **B7** calls `human_reference.load_reference` first and writes judge evidence only
   under `<assessment>/judges/`.
 
-As of November 24, 2026, **B7 (judge and Phase A calibration): the tooling is built, and
-the measured runs are pending**. Chad chose the judge model: "use Llama 3.3 70B for the
+As of November 25, 2026, **B7 (judge and Phase A calibration): Phase A was measured and is
+not met** (judge v1 met 1 dimension, judge v2 met D5 and D6); Chad chose "(c) Go to B8 with
+v2, disclosed" (`docs/DECISIONS.md`). Chad chose the judge model: "use Llama 3.3 70B for the
 judge". The commands are `bonsai-help judge`, `judge-status`, `judge-qualify`,
 `judge-examples`, `calibrate` and `judge-freeze`, with the modules `judge_config`,
 `judge`, `display`, `qualification`, `acceptance`, `calibration` and `judge_examples`, the
 prompt `prompts/judge-v1.md` and `config/judge.example.json`. The plan is
 `docs/superpowers/plans/2026-11-24-b7-judge.md`; the assistant's calls and the open
-questions for Chad are in `docs/DECISIONS.md` (November 24, 2026: B7 judge). No judge run,
-agreement figure or calibration exists, and none may be claimed until the measured runs
-are done and the calibration report says `ready`.
+questions for Chad are in `docs/DECISIONS.md` (November 24, 2026: B7 judge). The judge is not
+calibrated: never present agreement as calibration or Phase A as met. B8 reports made with
+the carried judge state that Phase A was not met.
 - **Model.** The judge model's file name and hash go only in the git-ignored
   `config/judge.local.json` or a file outside the repository, never in Git, a commit
   message, a README example or a test. Examples use placeholders.
@@ -217,11 +228,31 @@ are done and the calibration report says `ready`.
   Chad answers the open questions on the judge temperature, the judge's inputs and the
   prompt's adaptations, and before the first judge run. Judge v2 is pre-registered in a
   dated `docs/DECISIONS.md` entry before any judge result on the baseline reference is
-  read. B8 changes no module in `judge.FROZEN_JUDGE_MODULES`.
+  read. B8 changes no module in `judge.FROZEN_JUDGE_MODULES`. The November 28 amendment
+  changes `generate.py` and adds `retrieval` to that list. So `--frozen-judge
+  b8-judge-v2` refuses from then on, and the hosted judge plan replaces it.
 - **Budgets.** At most 3 measured judge runs per assessment; the third needs Chad's
   decision.
 
 Then B8–B10 as the plan's §9 describes. B8 needs Chad's labels too.
+
+As of November 29, 2026, **MP1 is wrapping up** (Chad: "I can't spend anymore money on
+this, and time is running out"; due within 24 hours). Details are in `docs/DECISIONS.md`.
+- **Evidence.** The course evidence is the two measured assessed comparisons, `b8-blind-1`
+  and `v2-blind-1`. Neither met the targets, and they are reported as measured.
+- **Development rounds.** The Sol rounds (v4 to v9, paired development labels) are
+  diagnostic only. v9 (one task per question) is the final kept prompt (Chad, "Keep v9
+  (Recommended)"): 13/16 on development slots, never run on the assessed split.
+- **Not run.** The November 28 amendment's assessed Sol stage was not run.
+- **The hosted key.** After v9, no run may use the current OpenRouter key. Any further
+  run needs a free local route, or a new key that Chad provides and authorizes.
+- **Harness changes.** Multi-pass generation (generate, check, revise) waits for Chad's
+  harness engineering project. MP1 stays prompt-only.
+- **B9 and B10 tools.** `bonsai-help analysis` (B9 charts, needs `--extra analysis`),
+  `export-submission` (writes `submission/` once, with whitelisted fields and a
+  private-detail scan) and `replay-submission` (verifies the manifest and recomputes the
+  figures). `docs/ITERATION-LOG.md` is the iteration log.
+- **Chad's items.** The demo video and the coaching approval are his.
 
 B0 scope is the assistant's call, not Chad's: earlier pipeline modules were not copied.
 B4 ports them module by module, each with its tests, following `docs/PORTING-MAP.md`. The

@@ -26,6 +26,7 @@ import httpx
 from pydantic import ValidationError
 
 from bonsai_help import (
+    analysis,
     collection_cli,
     doc_snapshot,
     docs_index,
@@ -36,6 +37,7 @@ from bonsai_help import (
     rubric,
     setup,
     setup_review,
+    submission,
 )
 from bonsai_help.doc_sources import ConfigError, SnapshotError, load_config
 from bonsai_help.git_fetch import Git, Runner, subprocess_runner
@@ -230,6 +232,9 @@ def _parser() -> argparse.ArgumentParser:
     collection_cli.add_commands(commands)
     evaluation_cli.add_commands(commands)
     rubric.add_commands(commands)
+    analysis.add_commands(commands)
+    submission.add_commands(commands)
+    submission.add_replay_command(commands)
     return parser
 
 
@@ -268,6 +273,12 @@ def main(
         return collection_cli.run(args, transport=transport)
     if args.command in evaluation_cli.COMMANDS:
         return evaluation_cli.run(args, transport=transport)
+    if args.command == "analysis":
+        return analysis.run(args)
+    if args.command == "export-submission":
+        return submission.run(args)
+    if args.command == "replay-submission":
+        return submission.run_replay(args)
     root = repository_root(Path.cwd())
     if args.command == "rubric":
         return rubric.run(args, root=root or Path.cwd())

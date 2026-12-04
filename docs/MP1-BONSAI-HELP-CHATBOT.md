@@ -164,7 +164,7 @@ These run before labeling, as the brief requires. They are heuristics and never 
 
 One structured generation prompt, parameterized by category and setup profile, writes each complete seven-field item through Instructor and Pydantic, as the brief's Step 1 requires.
 
-1. **Select sections.** For each slot (category × setup profile), sample pinned doc sections from that category's pages, plus the Blender Manual pages its steps need. The sampler and its seed are recorded.
+1. **Select sections.** For each slot (category × setup profile), sample pinned doc sections from that category's pages, plus the Blender Manual pages its steps need. The sampler and its seed are recorded. *Amended November 28, 2026 (Chad; `DECISIONS.md`):* the corrected pipeline and its regenerated baseline use task-matched selection (`task-v1`): one procedure-bearing anchor section, a same-page companion and the best-matching Manual section.
 2. **Generate.** The prompt gives the category, the setup record and the selected sections, and asks for a realistic user question (phrased the way users ask: half-remembered names, BlenderBIM-era terms) and its answer in the seven fields, citing the sections it used.
    - **Baseline (generator v1):** the plain category-parameterized prompt with its sections.
    - **Corrected (Phase B):** one targeted change to that prompt for the worst segment × dimension found in the heatmap, pre-registered before the run (§7, Step 6). Not a rewrite.
@@ -194,7 +194,7 @@ An independent prompt at a lower temperature than the generator, with Instructor
 ### Step 6 — Iterate
 
 - **Phase A, judge calibration** on the baseline items, until every dimension reaches at least 80% agreement. Changes come from disagreement patterns, not single cases (U4 NB2 Ex7).
-- **Phase B, generator correction.** Take the worst segment and dimension from the heatmap and pre-register one targeted change to the generation prompt for that segment (a category or a setup profile) before any corrected run. Freeze the judge, rerun Steps 1–5 and compute `(baseline_failure − corrected_failure) / baseline_failure`.
+- **Phase B, generator correction.** Take the worst segment and dimension from the heatmap and pre-register one targeted change to the generation prompt for that segment (a category or a setup profile) before any corrected run. Freeze the judge, rerun Steps 1–5 and compute `(baseline_failure − corrected_failure) / baseline_failure`. *Amended November 28, 2026 (Chad; `DECISIONS.md`):* both arms use the same task-matched selector and the same hosted GPT generator, with a hosted Opus judge; the arms differ by the prompt, and the criteria are unchanged.
 
 Every prompt change gets an iteration-log entry: date, change, hypothesis, before and after, decision.
 

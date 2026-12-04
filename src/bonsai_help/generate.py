@@ -28,12 +28,12 @@ from pydantic import ValidationError
 from bonsai_help.config import RunConfig
 from bonsai_help.doc_sources import DocSources
 from bonsai_help.model_client import AttemptResult
+from bonsai_help.retrieval import plan_ranks, select_sections
 from bonsai_help.sampler import (
     MANIFEST,
     Slot,
     plan_slots,
     render_sections,
-    sample_sections,
     verify_fixtures,
 )
 from bonsai_help.schemas import CitedSection, GeneratedItem, GenerationOutput, Quote
@@ -171,9 +171,16 @@ def _plan(
 ) -> list[dict]:
     """Every slot with its offered sections and rendered context; no model call, no write."""
     planned = []
-    for slot in plan_slots(profiles, config.split, count):
-        offered = sample_sections(
-            slot, config.seed, config=doc_config, profiles=profiles, fixtures_dir=fixtures_dir
+    slots = plan_slots(profiles, config.split, count)
+    for slot, rank in zip(slots, plan_ranks(slots), strict=True):
+        offered = select_sections(
+            config.selector,
+            slot,
+            config.seed,
+            rank=rank,
+            config=doc_config,
+            profiles=profiles,
+            fixtures_dir=fixtures_dir,
         )
         setup = render_setup(profiles, slot.setup_id)
         sections = render_sections(offered, fixtures_dir)
@@ -382,8 +389,22 @@ def check_count(count: object) -> None:
 
 
 def check_assessed(config: RunConfig) -> None:
-    """Refuse an assessed purpose that does not name the model it measures."""
-    if config.purpose in ASSESSED_PURPOSES and not (config.model_identity and config.model_sha256):
+    """Refuse an assessed purpose that does not name the model it measures.
+
+    A hosted model has no weights file to hash, so on the hosted path (development-only by
+    the config rule) `model_identity` must be the provider model id itself, and each
+    attempt records the model the provider reports (assistant's call, November 28, 2026).
+    """
+    if config.purpose not in ASSESSED_PURPOSES:
+        return
+    if config.hosted:
+        if config.model_identity != config.model:
+            raise ValueError(
+                "hosted generation for labels requires model_identity equal to the provider "
+                "model id"
+            )
+        return
+    if not (config.model_identity and config.model_sha256):
         raise ValueError("assessed generation requires model_identity and model_sha256")
 
 
@@ -583,6 +604,11 @@ class _Ledger:
                 "attempt_id": attempt_id,
                 "parent_attempt_id": parent_attempt_id,
             } | expected(entry, number)
+            # A capped hosted client reserves the request's worst case first, or refuses
+            # it before any start is recorded (`hosted.CostCapReached`).
+            preflight = getattr(client, "preflight", None)
+            if preflight is not None:
+                preflight(start["input"])
             self._append(STARTS, self.starts, start)
             self.checkpoint()
             result = client.generate(start["input"])

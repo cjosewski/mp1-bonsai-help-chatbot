@@ -565,3 +565,106 @@ def test_cli_resume_refuses_a_changed_thinking_setting(tmp_path, run_config, cap
     code, _, err = invoke(capsys, [*argv, "--resume"], other)
     assert code == 2 and "original settings" in err and not other.calls
     assert stored_text(tmp_path / "runs") == before
+
+
+# The authorized hosted path (hosted diagnostic, Chad, November 28, 2026).
+
+
+HOSTED_EMBED_ENV = "BONSAI_HELP_SYNTHETIC_HOSTED_EMBED_KEY"
+
+
+@pytest.fixture
+def hosted_env(tmp_path, monkeypatch):
+    """The hosted runs root moves to the test's tmp_path; both keys are synthetic."""
+    from bonsai_help import config as config_module
+
+    monkeypatch.setattr(config_module, "HOSTED_ARTIFACT_ROOT", tmp_path / "runs")
+    monkeypatch.setenv(KEY_ENV, FAKE_KEY)
+    monkeypatch.setenv(HOSTED_EMBED_ENV, FAKE_EMBEDDING_KEY)
+
+
+def hosted_config(tmp_path, **overrides):
+    from bonsai_help import config as config_module
+
+    path = tmp_path / "hosted-config.json"
+    values = {
+        "hosted": True,
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "openai/gpt-6-luna",
+        "embedding_model": "synthetic-embedding",
+        "embedding_base_url": "http://127.0.0.1:8081/v1",
+        "embedding_api_key_env": HOSTED_EMBED_ENV,
+        "seed": 7,
+        "artifact_root": str(tmp_path / "runs"),
+        "api_key_env": KEY_ENV,
+        "temperature": None,
+        "reasoning_effort": "medium",
+        "hosted_authorization": config_module.HOSTED_AUTHORIZATION,
+        "cost_cap_usd": 1.0,
+        "total_cost_cap_usd": 2.0,
+        "price_input_usd_per_mtok": 0.10,
+        "price_output_usd_per_mtok": 0.50,
+    } | overrides
+    path.write_text(json.dumps(values))
+    return str(path)
+
+
+def test_cli_hosted_run_reserves_and_settles_in_the_spend_ledger(tmp_path, hosted_env, capsys):
+    fake = model_transport()
+    code, out, _ = invoke(
+        capsys, ["generate", "--config", hosted_config(tmp_path), "--run-id", "h1"], fake
+    )
+    assert code == 0 and json.loads(out)["status"] == "complete"
+    chats = [c for c in fake.calls if c.url.path.endswith("/chat/completions")]
+    assert {c.url.host for c in chats} == {"openrouter.ai"}
+    assert all(c.url.host == "127.0.0.1" for c in fake.calls if c not in chats)
+    body = json.loads(chats[0].content)
+    assert "temperature" not in body and body["reasoning"] == {"effort": "medium"}
+    events = (tmp_path / "runs/hosted-spend/h1.jsonl").read_text().splitlines()
+    assert len(events) == 2 * len(chats)
+    assert FAKE_KEY not in "".join(events)
+
+
+def test_cli_hosted_cap_exits_4_before_any_request(tmp_path, hosted_env, capsys):
+    fake = model_transport()
+    config = hosted_config(tmp_path, cost_cap_usd=0.0001, total_cost_cap_usd=0.0001)
+    code, out, err = invoke(capsys, ["generate", "--config", config, "--run-id", "h2"], fake)
+    assert code == 4 and out == ""
+    assert err.startswith("error: hosted cost cap") and "nothing was sent" in err
+    assert not [c for c in fake.calls if c.url.path.endswith("/chat/completions")]
+    run = tmp_path / "runs/h2"
+    assert (run / "starts.jsonl").read_text() == ""
+    assert json.loads((run / "manifest.json").read_text())["status"] == "interrupted"
+
+
+def test_cli_hosted_without_key_variable_exits_2(tmp_path, hosted_env, monkeypatch, capsys):
+    monkeypatch.delenv(KEY_ENV, raising=False)
+    fake = model_transport()
+    code, _, err = invoke(
+        capsys, ["generate", "--config", hosted_config(tmp_path), "--run-id", "h3"], fake
+    )
+    assert code == 2 and "API key" in err
+    assert not fake.calls
+    assert not (tmp_path / "runs/hosted-spend").exists()
+
+
+def test_cli_hosted_gate_sends_the_embedding_key_not_the_hosted_key(tmp_path, hosted_env, capsys):
+    config = hosted_config(tmp_path)
+    assert invoke(capsys, ["generate", "--config", config, "--run-id", "h4"])[0] == 0
+    fake = model_transport()
+    invoke(capsys, ["gate", "--config", config, "--run-id", "h4"], fake)
+    embeds = [c for c in fake.calls if c.url.path.endswith("/embeddings")]
+    assert embeds and all(FAKE_KEY not in c.headers.get("authorization", "") for c in embeds)
+    assert all(FAKE_EMBEDDING_KEY in c.headers["authorization"] for c in embeds)
+
+
+def test_cli_hosted_embedding_key_equal_to_the_hosted_key_is_refused(
+    tmp_path, hosted_env, monkeypatch, capsys
+):
+    monkeypatch.setenv(HOSTED_EMBED_ENV, FAKE_KEY)
+    config = hosted_config(tmp_path)
+    assert invoke(capsys, ["generate", "--config", config, "--run-id", "h5"])[0] == 0
+    fake = model_transport()
+    code, _, err = invoke(capsys, ["gate", "--config", config, "--run-id", "h5"], fake)
+    assert code == 2 and "embedding endpoint" in err
+    assert not [c for c in fake.calls if c.url.path.endswith("/embeddings")]

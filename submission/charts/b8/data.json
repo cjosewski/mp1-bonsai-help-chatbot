@@ -1,0 +1,1563 @@
+{
+  "agreement": {
+    "dimensions": {
+      "D1": {
+        "count": 27,
+        "interval": [
+          0.5087051245215516,
+          0.8142710332366502
+        ],
+        "n": 40,
+        "rate": 0.675
+      },
+      "D2": {
+        "count": 24,
+        "interval": [
+          0.4332670521932967,
+          0.7513500134122563
+        ],
+        "n": 40,
+        "rate": 0.6
+      },
+      "D3": {
+        "count": 26,
+        "interval": [
+          0.48315554635100944,
+          0.7937175091292331
+        ],
+        "n": 40,
+        "rate": 0.65
+      },
+      "D4": {
+        "count": 27,
+        "interval": [
+          0.5087051245215516,
+          0.8142710332366502
+        ],
+        "n": 40,
+        "rate": 0.675
+      },
+      "D5": {
+        "count": 36,
+        "interval": [
+          0.7633626001239001,
+          0.9720745847057807
+        ],
+        "n": 40,
+        "rate": 0.9
+      },
+      "D6": {
+        "count": 36,
+        "interval": [
+          0.7633626001239001,
+          0.9720745847057807
+        ],
+        "n": 40,
+        "rate": 0.9
+      }
+    },
+    "judge_run_id": "b8-judge-1",
+    "report_id": "b8-judge-1-report",
+    "status": "pending"
+  },
+  "assessment_id": "b8-blind-1",
+  "categories": {
+    "baseline": {
+      "collection_id": "baseline-2026-11-24-r2",
+      "per_category": {
+        "bonsai_modeling": {
+          "count": 10,
+          "interval": [
+            0.08910095321397705,
+            0.30397160694224284
+          ],
+          "n": 56,
+          "rate": 0.17857142857142858
+        },
+        "bonsai_project_setup": {
+          "count": 11,
+          "interval": [
+            0.10234830260107901,
+            0.32433298592411436
+          ],
+          "n": 56,
+          "rate": 0.19642857142857142
+        },
+        "files_versions_troubleshooting": {
+          "count": 12,
+          "interval": [
+            0.11592219911993068,
+            0.34439541108633354
+          ],
+          "n": 56,
+          "rate": 0.21428571428571427
+        },
+        "ifc_data_and_materials": {
+          "count": 12,
+          "interval": [
+            0.11592219911993068,
+            0.34439541108633354
+          ],
+          "n": 56,
+          "rate": 0.21428571428571427
+        },
+        "model_exploration": {
+          "count": 11,
+          "interval": [
+            0.10234830260107901,
+            0.32433298592411436
+          ],
+          "n": 56,
+          "rate": 0.19642857142857142
+        }
+      },
+      "retained": 56
+    },
+    "corrected": {
+      "collection_id": "corrected-b8-1-r2",
+      "per_category": {
+        "bonsai_modeling": {
+          "count": 11,
+          "interval": [
+            0.09866381684208683,
+            0.3140508615938413
+          ],
+          "n": 58,
+          "rate": 0.1896551724137931
+        },
+        "bonsai_project_setup": {
+          "count": 10,
+          "interval": [
+            0.08590399533161402,
+            0.2942990057389108
+          ],
+          "n": 58,
+          "rate": 0.1724137931034483
+        },
+        "files_versions_troubleshooting": {
+          "count": 10,
+          "interval": [
+            0.08590399533161402,
+            0.2942990057389108
+          ],
+          "n": 58,
+          "rate": 0.1724137931034483
+        },
+        "ifc_data_and_materials": {
+          "count": 13,
+          "interval": [
+            0.12508918914256908,
+            0.35272389876875015
+          ],
+          "n": 58,
+          "rate": 0.22413793103448276
+        },
+        "model_exploration": {
+          "count": 14,
+          "interval": [
+            0.13870119999212294,
+            0.371689716191558
+          ],
+          "n": 58,
+          "rate": 0.2413793103448276
+        }
+      },
+      "retained": 58
+    }
+  },
+  "charts": [
+    "pass-rates.png",
+    "heatmap.png",
+    "agreement.png",
+    "categories.png",
+    "paired.png"
+  ],
+  "created_at": "2026-11-30T00:48:56.887844+00:00",
+  "figures": {
+    "arms": {
+      "baseline": {
+        "failures": {
+          "D1": {
+            "count": 4,
+            "interval": [
+              0.05733399705003276,
+              0.43661400299666836
+            ],
+            "n": 20,
+            "rate": 0.2
+          },
+          "D2": {
+            "count": 13,
+            "interval": [
+              0.4078114654671719,
+              0.8460907952154588
+            ],
+            "n": 20,
+            "rate": 0.65
+          },
+          "D3": {
+            "count": 7,
+            "interval": [
+              0.15390920478454115,
+              0.5921885345328282
+            ],
+            "n": 20,
+            "rate": 0.35
+          },
+          "D4": {
+            "count": 6,
+            "interval": [
+              0.11893159040572768,
+              0.5427891822762891
+            ],
+            "n": 20,
+            "rate": 0.3
+          },
+          "D5": {
+            "count": 20,
+            "interval": [
+              0.8315665290169146,
+              1.0
+            ],
+            "n": 20,
+            "rate": 1.0
+          },
+          "D6": {
+            "count": 2,
+            "interval": [
+              0.012348527170294802,
+              0.31698271401908235
+            ],
+            "n": 20,
+            "rate": 0.1
+          }
+        },
+        "overall_pass": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.16843347098308534
+          ],
+          "n": 20,
+          "rate": 0.0
+        }
+      },
+      "corrected": {
+        "failures": {
+          "D1": {
+            "count": 9,
+            "interval": [
+              0.23057789677592413,
+              0.6847218669594515
+            ],
+            "n": 20,
+            "rate": 0.45
+          },
+          "D2": {
+            "count": 9,
+            "interval": [
+              0.23057789677592413,
+              0.6847218669594515
+            ],
+            "n": 20,
+            "rate": 0.45
+          },
+          "D3": {
+            "count": 7,
+            "interval": [
+              0.15390920478454115,
+              0.5921885345328282
+            ],
+            "n": 20,
+            "rate": 0.35
+          },
+          "D4": {
+            "count": 7,
+            "interval": [
+              0.15390920478454115,
+              0.5921885345328282
+            ],
+            "n": 20,
+            "rate": 0.35
+          },
+          "D5": {
+            "count": 1,
+            "interval": [
+              0.0012650894979498036,
+              0.24873276277202777
+            ],
+            "n": 20,
+            "rate": 0.05
+          },
+          "D6": {
+            "count": 3,
+            "interval": [
+              0.03207093718546371,
+              0.37892682654531396
+            ],
+            "n": 20,
+            "rate": 0.15
+          }
+        },
+        "overall_pass": {
+          "count": 3,
+          "interval": [
+            0.03207093718546371,
+            0.37892682654531396
+          ],
+          "n": 20,
+          "rate": 0.15
+        }
+      }
+    },
+    "improvement_ratio": 0.15000000000000002,
+    "segments": {
+      "baseline": {
+        "bonsai_modeling": {
+          "failures": {
+            "D1": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D2": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D3": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D4": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D5": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "bonsai_project_setup": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D3": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D4": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D5": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D6": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "files_versions_troubleshooting": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D3": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D4": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D5": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "ifc_data_and_materials": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D3": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D4": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D5": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "model_exploration": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 3,
+              "interval": [
+                0.19412044968324335,
+                0.9936905367902902
+              ],
+              "n": 4,
+              "rate": 0.75
+            },
+            "D3": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D4": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D5": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        }
+      },
+      "corrected": {
+        "bonsai_modeling": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D3": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D4": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D5": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D6": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "bonsai_project_setup": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D3": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D4": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D5": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D6": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            }
+          },
+          "overall_pass": {
+            "count": 1,
+            "interval": [
+              0.006309463209709865,
+              0.8058795503167566
+            ],
+            "n": 4,
+            "rate": 0.25
+          }
+        },
+        "files_versions_troubleshooting": {
+          "failures": {
+            "D1": {
+              "count": 3,
+              "interval": [
+                0.19412044968324335,
+                0.9936905367902902
+              ],
+              "n": 4,
+              "rate": 0.75
+            },
+            "D2": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D3": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D4": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D5": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D6": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "ifc_data_and_materials": {
+          "failures": {
+            "D1": {
+              "count": 3,
+              "interval": [
+                0.19412044968324335,
+                0.9936905367902902
+              ],
+              "n": 4,
+              "rate": 0.75
+            },
+            "D2": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D3": {
+              "count": 4,
+              "interval": [
+                0.3976353643835253,
+                1.0
+              ],
+              "n": 4,
+              "rate": 1.0
+            },
+            "D4": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D5": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 0,
+            "interval": [
+              0.0,
+              0.6023646356164747
+            ],
+            "n": 4,
+            "rate": 0.0
+          }
+        },
+        "model_exploration": {
+          "failures": {
+            "D1": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D2": {
+              "count": 2,
+              "interval": [
+                0.06758598648854296,
+                0.932414013511457
+              ],
+              "n": 4,
+              "rate": 0.5
+            },
+            "D3": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D4": {
+              "count": 1,
+              "interval": [
+                0.006309463209709865,
+                0.8058795503167566
+              ],
+              "n": 4,
+              "rate": 0.25
+            },
+            "D5": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            },
+            "D6": {
+              "count": 0,
+              "interval": [
+                0.0,
+                0.6023646356164747
+              ],
+              "n": 4,
+              "rate": 0.0
+            }
+          },
+          "overall_pass": {
+            "count": 2,
+            "interval": [
+              0.06758598648854296,
+              0.932414013511457
+            ],
+            "n": 4,
+            "rate": 0.5
+          }
+        }
+      }
+    },
+    "targets": {
+      "corrected_overall_pass_minimum": 0.8,
+      "corrected_pass_met": false,
+      "improvement_ratio_met": false,
+      "improvement_ratio_strictly_above": 0.8
+    }
+  },
+  "items": [
+    {
+      "arm": "baseline",
+      "blind_id": "L-001",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 0
+      },
+      "slot_id": "bonsai_project_setup-014"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-002",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-001"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-003",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-010"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-004",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-009"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-005",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-005"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-006",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-014"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-007",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_project_setup-005"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-008",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-007"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-009",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-007"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-010",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-014"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-011",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-004"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-012",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 0,
+        "D2": 1,
+        "D3": 1,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-010"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-013",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-011"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-014",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-014"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-015",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_project_setup-005"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-016",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 0
+      },
+      "slot_id": "bonsai_project_setup-013"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-017",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 0,
+        "D2": 1,
+        "D3": 0,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_project_setup-009"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-018",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_project_setup-006"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-019",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-003"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-020",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 0,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 0
+      },
+      "slot_id": "files_versions_troubleshooting-004"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-021",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-012"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-022",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-009"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-023",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 0,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-002"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-024",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-001"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-025",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_project_setup-010"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-026",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-004"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-027",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-005"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-028",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-004"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-029",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-008"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-030",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-008"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-031",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 0,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-014"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-032",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-014"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-033",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 1,
+        "D4": 1,
+        "D5": 0,
+        "D6": 0
+      },
+      "slot_id": "bonsai_modeling-014"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-034",
+      "category": "bonsai_modeling",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 0,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "bonsai_modeling-013"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-035",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 0,
+        "D5": 0,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-002"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-036",
+      "category": "ifc_data_and_materials",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 0,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "ifc_data_and_materials-011"
+    },
+    {
+      "arm": "baseline",
+      "blind_id": "L-037",
+      "category": "bonsai_project_setup",
+      "decisions": {
+        "D1": 1,
+        "D2": 1,
+        "D3": 0,
+        "D4": 1,
+        "D5": 0,
+        "D6": 0
+      },
+      "slot_id": "bonsai_project_setup-007"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-038",
+      "category": "files_versions_troubleshooting",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "files_versions_troubleshooting-001"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-039",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 0,
+        "D2": 0,
+        "D3": 1,
+        "D4": 1,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-011"
+    },
+    {
+      "arm": "corrected",
+      "blind_id": "L-040",
+      "category": "model_exploration",
+      "decisions": {
+        "D1": 1,
+        "D2": 0,
+        "D3": 1,
+        "D4": 0,
+        "D5": 1,
+        "D6": 1
+      },
+      "slot_id": "model_exploration-007"
+    }
+  ],
+  "report_id": "b9-b8",
+  "schema_version": "1",
+  "source": "Chad's frozen blind labels; counts with exact 95% Clopper-Pearson intervals",
+  "trail": null
+}

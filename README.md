@@ -21,6 +21,50 @@ edits Chad directed for this public copy are recorded in
 
 ## Status
 
+### Results (November 29, 2026)
+
+**The course targets were not met.** Two pre-registered comparisons on the assessed split
+were measured with Chad's blind labels (20 items per arm, exact 95% Clopper-Pearson
+intervals). Charts and data are in [`submission/`](submission/):
+
+| Comparison | Baseline overall pass | Corrected overall pass | Improvement ratio | Targets (≥80% pass; ratio > 0.80) |
+| --- | ---: | ---: | ---: | --- |
+| B8, v1.1 → v1.2 (one targeted change, `b8-blind-1`) | 0/20 (0–16.8%) | 3/20 (3.2–37.9%) | 0.15 | Not met |
+| v1.1 → v2 (rewrite, `v2-blind-1`) | 0/20 (0–16.8%) | 2/20 (1.2–31.7%) | 0.10 | Not met |
+
+- Each change fixed the dimension it targeted: D5 went from 20/20 failures to 1/20 in
+  B8. But an item passes only if all six dimensions pass, and other dimensions failed in
+  its place.
+- **The judge did not reach Phase A** (at least 80% agreement in every dimension). Its
+  agreement is shown beside the human figures and is never presented as calibration.
+- **Development diagnostics, not assessed evidence.** Later rounds used GPT 5.6 Sol and
+  task-matched sections on paired development slots. On Chad's labels, v4 passed 9/18,
+  v7 12/18, and v9 (one task per question) 13/16 (81.3%, 54.4–96.0%; v4 passed 7 of
+  the same 16). A swing of about 3 slots between regenerations is within noise. v9 is
+  the final kept prompt (`prompts/generator-v9.md`), but it was never run on the assessed
+  split.
+  [`docs/ITERATION-LOG.md`](docs/ITERATION-LOG.md) lists every prompt change.
+- **Not run.** The assessed rerun with Sol and a hosted judge, planned on November 28, was
+  not run: there was no budget or time left (`docs/DECISIONS.md`, November 29, 2026).
+
+Every course criterion, with counts and exact 95% intervals:
+
+| Criterion | Threshold | b8 (v1.1 → v1.2) | v2 (v1.1 → v2) | Met |
+| --- | --- | --- | --- | --- |
+| Initial-attempt schema validity, baseline | ≥95% | 70/70, 100% (94.9–100%) | 70/70, 100% (94.9–100%) | Yes (point estimate) |
+| Initial-attempt schema validity, corrected | ≥95% | 70/70, 100% (94.9–100%) | 70/70, 100% (94.9–100%) | Yes (point estimate) |
+| Retry recovery | reported apart | 0 of 0 needing a retry (undefined) | 0 of 0 (undefined) | — |
+| Gate retention, baseline | reported | 56/70, 80.0% (68.7–88.6%) | 58/70, 82.9% (72.0–90.8%) | — |
+| Gate retention, corrected | reported | 58/70, 82.9% (72.0–90.8%) | 62/70, 88.6% (78.7–94.9%) | — |
+| Retained items per run | ≥50 | 56 and 58 | 58 and 62 | Yes |
+| Honest baseline failure | ≥15% | 20/20, 100% (83.2–100%) | 20/20, 100% (83.2–100%) | Yes |
+| Blind human labels per arm | ≥20 | 20 and 20 | 20 and 20 | Yes |
+| Human/judge agreement, every dimension (Phase A) | ≥80% | D5 and D6 only (B7, `b6-labels-1`) | — | **No** |
+| Corrected overall pass | ≥80% | 3/20, 15.0% (3.2–37.9%) | 2/20, 10.0% (1.2–31.7%) | **No** |
+| Relative failure reduction | >0.80 (strict) | 0.15 | 0.10 | **No** |
+
+### Milestone history
+
 **Milestones B0 (repository readiness), B1 (documentation snapshots) and B2 (lexicons
 and setup facts) are done. B3 (gold set) was withdrawn from MP1 on November 23, 2026**
 and moves to Mini Project 4; its tooling, its tests and the 6 published items stay here,
@@ -40,26 +84,28 @@ model's reasoning off (`enable_thinking`, below). The first baseline collection
 (`baseline-2026-11-24`, generator v1) was stopped during batch 2 on Chad's decision "Stop,
 fix, restart (Recommended)", and its evidence is kept unchanged.
 
-**B6 (baseline human labels): the tooling is built, and no label exists yet.** The
-assessment and labeling commands are described under
-[Human labels (B6)](#human-labels-b6). On Chad's go-ahead the assistant created the
-assessment `b6-labels-1` (30 of the 50 cohort items; `docs/DECISIONS.md`). Only Chad labels
-it, in his own terminal.
+**B6 (baseline human labels) is done.** The assessment and labeling commands are described
+under [Human labels (B6)](#human-labels-b6) and in
+[`docs/LABELING-RUNBOOK.md`](docs/LABELING-RUNBOOK.md). Chad labeled all 30 items of
+assessment `b6-labels-1` (taken from the 50 cohort items) and froze the human reference on
+November 25, 2026, with 0 unresolved decisions (`docs/DECISIONS.md`).
 
-**B7 (judge and Phase A calibration): the tooling is built, and no judge run exists.** The
-judge, qualification, calibration, example-pool and frozen-judge commands are described
-under [Judge and calibration (B7)](#judge-and-calibration-b7). Chad chose the judge model
-on November 24, 2026 ("use Llama 3.3 70B for the judge"). Every judge run waits for Chad's
-frozen labels, his go-ahead and a reachable judge server, and B7's acceptance (at least
-80% agreement in every dimension) is met only when the measured runs are done and the
-calibration report says so.
+**B7 (judge and Phase A calibration): Phase A was measured and is not met.** The judge,
+qualification, calibration, example-pool and frozen-judge commands are described under
+[Judge and calibration (B7)](#judge-and-calibration-b7). Chad chose the judge model on
+November 24, 2026 ("use Llama 3.3 70B for the judge"). Judge v1 (`phase-a-v1-r2`) and
+judge v2 (`phase-a-v2`, examples `dev-pool-1`) each judged all 30 items of `b6-labels-1`;
+both calibration reports are `pending`, so B7's acceptance (at least 80% agreement in
+every dimension) is not met: v1 meets the minimum in 1 dimension (D6), v2 in 2 (D5, D6).
+The judge is not calibrated. On November 25, 2026 Chad chose "(c) Go to B8 with v2,
+disclosed": v2, the judge the pre-registered tie-break carries forward, goes to B8, and
+every B8 report made with it states that Phase A was not met. On November 26, 2026 the
+stopped run `phase-a-v1` was voided on Chad's decision, and judge v2 was frozen as
+selection `b8-judge-v2` with Phase A not met (`docs/DECISIONS.md`).
 
-What runs today: install, the offline tests, the documentation corpus rebuild, the section
-index, the lexicons, the setup-fact checks, the rubric commands (`rubric check`,
-`rubric show`) and the assessment and labeling commands. Steps 1 and 2 of the pipeline,
-and the judge and calibration commands of steps 4 and 6, also run offline against fake
-endpoints in the tests. Every other step below is marked *not yet
-implemented* until its milestone lands.
+Every step of the pipeline is implemented, and each also runs offline against fake
+endpoints in the tests. The submission replay needs no model and no raw runs (see
+[Replay demo](#replay-demo)).
 Chad's decisions on the B2 setup records (packet SR-001) are applied: 38 accepted and fact
 row SF-001 rejected. Setup review SR-003 (fact row SF-021) stays an MP1 item and is still
 pending.
@@ -96,14 +142,14 @@ packets remain as records. No new review decisions were imported.
 | B3 | Gold set and multi-part and injection requests | Withdrawn from MP1 (moves to Mini Project 4); 6 of 110 items published and frozen; 104 drafts unreviewed |
 | B4 | Section sampler, generation prompt v1, deterministic checks; generation, gate and collection modules ported | Done (no model run yet; the rubric moved to B5 on November 24, 2026) |
 | B5 | Rubric (D1–D6) and baseline run | Done: rubric accepted by Chad ("Accept as drafted"); baseline `baseline-2026-11-24-r2` ready (70 of 70 valid initial attempts, 56 of 70 retained, at least 10 per category); cohort `baseline-b5-cohort-1` frozen; `collection-report` built (see `docs/DECISIONS.md`) |
-| B6 | Baseline human labels | Tooling built (assessments, blind labeling, append-only ledger, frozen human reference). Assessment `b6-labels-1` created (30 items); no label entered yet |
-| B7 | Judge and Phase A calibration | Tooling built: judge v1 prompt (SHA-256 pinned November 25, 2026) and config, bounded judge runs, qualification, calibration with TPR, TNR and intervals, v2 example pool, frozen judge, commands. Judge v2 not written; no judge run, agreement figure or calibration yet |
-| B8 | Phase B correction | Not yet implemented |
-| B9 | Analysis and charts | Not yet implemented |
-| B10 | Submission set, pipeline replay demo, iteration log, demo video, coaching approval | Not yet implemented |
+| B6 | Baseline human labels | Done: Chad labeled the 30 items of `b6-labels-1` and froze the human reference (November 25, 2026; 0 unresolved) |
+| B7 | Judge and Phase A calibration | Phase A measured and **not met** (both reports `pending`; v1 meets the 80% minimum in 1 of 6 dimensions, v2 in 2 of 6); the judge is not calibrated. Chad chose "(c) Go to B8 with v2, disclosed" (November 25, 2026); `judge-freeze --phase-a-not-met --decision-ref` built for it. The stopped run `phase-a-v1` was voided ("Void it, keep all files (Recommended)") and judge v2 frozen as `b8-judge-v2` on November 26, 2026. Tooling: judge v1 prompt (SHA-256 pinned by a test) and v2 prompt (SHA-256 recorded in `docs/DECISIONS.md`), bounded judge runs, qualification, calibration with TPR, TNR and intervals, v2 example pool, frozen judge, commands |
+| B8 | Phase B correction | Measured, targets **not met**: v1.2 (`b8-blind-1`) pass 3/20, ratio 0.15; v2 (`v2-blind-1`) pass 2/20, ratio 0.10. Development iteration through v9 on Sol, diagnostic only |
+| B9 | Analysis and charts | Done: `analysis` writes the five charts and their data table (`b9-b8`, `b9-v2`) |
+| B10 | Submission set, pipeline replay demo, iteration log, demo video, coaching approval | Submission set, replay check and iteration log built; demo video and coaching approval are Chad's |
 
-No dataset, label, judge result or chart exists yet. No model measurement is claimed;
-the counts below are counts of pinned files.
+The measured figures are in the results table above and in `submission/`. The counts
+further down this README are counts of pinned files.
 
 Decisions and open items: [`docs/DECISIONS.md`](docs/DECISIONS.md). How earlier code
 will be ported: [`docs/PORTING-MAP.md`](docs/PORTING-MAP.md).
@@ -541,6 +587,23 @@ least 60 words, the gate's D1 minimum; v1's wording is otherwise kept. v1 is fro
 field's default and `config/run.example.json` still name v1, so a baseline or corrected
 config sets `prompt_path` itself.
 
+`selector` names the section selector (`random-v1` by default, or `task-v1`), and it is
+part of the run identity. `random-v1` is the sampler's seeded random draw: up to two Bonsai
+sections and one Manual section within 1,200 words. `task-v1` (`retrieval.py`; the
+retrieval amendment, November 28, 2026, in `docs/DECISIONS.md`) builds the offer around
+one task, within the same limits:
+- an anchor Bonsai section, numbered procedures first (at least 3 numbered step lines),
+  then sections of at least 80 words, then the rest, rotated per category and version line
+  so a batch repeats an anchor only after the whole pool is used;
+- at most one companion from the anchor's page, the nearest by order;
+- at most one Manual section, the best BM25 match for the anchor, offered only when it
+  shares terms with it.
+
+Section ids and texts are the same as the random draw's, so the gate, checks, labels and
+judge read them unchanged. Amended November 28, 2026: the measured arms use the same
+selector and generator, and the corrected arm differs from the v1.1 baseline by the
+prompt.
+
 | Command | What it does and writes |
 | --- | --- |
 | `generate` | Plans balanced slots, offers each slot pinned sections from the fixture slice, and calls the configured model once per slot (with bounded retries). Writes a new run: manifest, prompt copy, `starts.jsonl` (a durable start before each call), `attempts.jsonl` (every completion, valid or not, raw, with the model's `cited_section_ids` and `quotes` as returned), `items.jsonl` (schema-valid items in an envelope with the setup id, category, offered and cited sections, quotes, prompt version, model, `generated_at` timestamp and trace id). The model returns the seven-field item, `cited_section_ids` and 1 or more `quotes` (`section_id` and `text`, no other keys; a missing or empty list fails the schema); quotes are metadata and never enter the payload. The envelope keeps each quote's text as the model wrote it (the schema strips only surrounding whitespace) and resolves its `section_id` with the same single bracket normalization as a cited id. `generated_at` is the same text as the attempt's `completed_at`. A completion that cannot be kept as returned is a failed attempt that uses up that attempt (the slot retries within its budget), never an unknown outcome: `UnserializableResponse` (raw response not strict JSON; kept as text, as JSON with a safe `repr` for odd values, else its `repr`, else `<unrepresentable TYPE>`, so storing it never fails, even for a custom client's mapping that raises when read), `EnvelopeInvalid` (no valid envelope) or `CredentialEcho` (the response contains the configured key, plain or JSON-escaped; raw body kept redacted, a string that holds the key only in escaped form replaced whole by `[REDACTED: credential echo]`, item not kept). `--resume` keeps the original settings, prompt and code identity and verifies hashes, including the manifest's `prompt_sha256` and the run's `prompt.md` copy against the prompt the run is started or resumed with, each item's `generated_at` against its attempt, and each envelope's quotes against the attempt's quotes ("recorded quotes differ from the attempt's quotes", exit 1); it refuses a request start that follows a slot's successful completion. A gated run cannot be resumed. |
@@ -599,8 +662,10 @@ run ID; nothing repairs it (details in `docs/DECISIONS.md`, B4 cleanup).
 
 Exit codes: 0 done; 1 a check failed or the evidence is not ready (including saved run
 evidence that fails validation, and a missing or unreadable committed `doc-manifest.json`,
-which is a fixture error); 2 usage or config error (including `hosted: true`); 3
-controlled exhaustion (attempt or batch budget spent, or an unfinished run); 130
+which is a fixture error); 2 usage or config error (including a `hosted: true` config
+outside the authorized path); 3 controlled exhaustion (attempt or batch budget spent, or
+an unfinished run); 4 a hosted cost cap reached before a request (nothing sent, the run
+`interrupted`; a higher cap is a new config and so a new run id); 130
 interrupted (Ctrl-C), with the evidence kept: continue with `--resume`. If the run's
 "interrupted" checkpoint also failed, the error line shows that failure instead of the
 resume advice: inspect the run, since resume may refuse it. Any error line ends with the
@@ -753,9 +818,11 @@ continuing. Errors are one line on stderr without absolute paths.
 
 ## Judge and calibration (B7)
 
-The tooling is built and runs offline against fake endpoints. No judge run, agreement
-figure or calibration exists: the measured runs need Chad's frozen labels, his go-ahead
-and a judge server that is already reachable. The plan is
+The tooling is built and runs offline against fake endpoints. Phase A was measured on
+November 25, 2026 and is not met: neither judge v1 nor judge v2 reaches 80% agreement in
+every dimension on `b6-labels-1`, so no judge is calibrated. On Chad's decision (option
+(c)), judge v2 is carried to B8 with that disclosed (`judge-freeze --phase-a-not-met`,
+below; figures in `docs/DECISIONS.md`). The plan is
 `docs/superpowers/plans/2026-11-24-b7-judge.md`, Chad's judge decision ("use Llama 3.3 70B
 for the judge") and the assistant's calls are in `docs/DECISIONS.md` (November 24, 2026:
 judge model; B7 judge), and the open questions for Chad are listed there. Chad answered
@@ -790,6 +857,10 @@ bonsai-help calibrate [-h] [--artifact-root ARTIFACT_ROOT]
 bonsai-help judge-freeze [-h] [--artifact-root ARTIFACT_ROOT]
                          --assessment-id ASSESSMENT_ID --report-id REPORT_ID
                          --selection-id SELECTION_ID
+                         [--phase-a-not-met] [--decision-ref TEXT]
+bonsai-help judge-void [-h] [--artifact-root ARTIFACT_ROOT]
+                       --assessment-id ASSESSMENT_ID --judge-run-id
+                       JUDGE_RUN_ID --decision-ref TEXT
 ```
 
 The options of `judge`, as `--help` prints them:
@@ -812,18 +883,19 @@ The options of `judge`, as `--help` prints them:
 **`--artifact-root`.** `judge`, `judge-qualify` and `judge-examples` take a `--config`, and
 for them `--artifact-root` defaults to the config's `artifact_root`. A different
 `--artifact-root` is refused (exit 2), because the config's `artifact_root` is part of the
-run identity. `judge-status`, `calibrate` and `judge-freeze` have no config and default to
-`runs`, as the B6 commands do. Either way the root must be `runs/` or a path outside the
-repository. `uv run --locked bonsai-help <command> --help` prints the full text.
+run identity. `judge-status`, `calibrate`, `judge-freeze` and `judge-void` have no config
+and default to `runs`, as the B6 commands do. Either way the root must be `runs/` or a path
+outside the repository. `uv run --locked bonsai-help <command> --help` prints the full text.
 
 | Command | What it does and writes |
 | --- | --- |
 | `judge` | Runs or resumes one judge run under `<assessment>/judges/<judge_run_id>/` (manifest, prompt copy, start and attempt ledgers, and for v2 `examples.json`). A `measured` run needs a frozen human reference and a valid qualification receipt, both checked before any directory is created or any call is made. A `smoke` run is refused on an `arm` assessment. `--examples` (v2) selects each item's examples by similarity before any chat call. `--frozen-judge` must match a `judge-freeze` selection exactly. Prints the run's blind status |
-| `judge-status` | Verifies a judge run and prints its blind status: counts, unknown-outcome attempt ids, unresolved blind ids and reported model ids, never a decision, a reason or an item id |
+| `judge-status` | Verifies a judge run and prints its blind status: counts, unknown-outcome attempt ids, unresolved blind ids and reported model ids, never a decision, a reason or an item id. A run voided by `judge-void` is verified through its void and shown with status `voided`, its own status as `run_status` and the void's decision reference (exit 1: a voided run is never complete) |
 | `judge-qualify` | Writes a qualification receipt once to `<artifact root>/judge-qualifications/<id>.json`, with a complete smoke run of the same model and settings as evidence. It makes no model call, and its printed summary leaves out `model_identity` and `model_sha256` |
 | `judge-examples` | Builds judge v2's example pool once, `<artifact root>/judge-examples/<pool_id>/pool.json`, from a development assessment's disagreements with a complete measured v1 run. It calls only the embedding endpoint. An `arm` assessment is refused |
 | `calibrate` | Writes a calibration report once as two files under `<assessment>/calibration/`: `<report_id>.json` (status, reasons, pins and the aggregate figures) and `<report_id>.disagreements.json` (the per-item disagreements). Prints only the aggregate figures, with the status on the first line |
-| `judge-freeze` | Freezes the judge of a `ready` report into `<artifact root>/judge-selections/<id>.json`, for B8's `--frozen-judge`. It freezes only the report the pre-registered rule chooses (`calibration.preregistered_choice`: once `judge-v1` and `judge-v2` have each been measured once on the assessment and each has a calibration report, v2 if its report is `ready`, else v1 if its report is `ready`), and at most one selection per assessment. A measured run of any other prompt version on the assessment (a `judge-v3` or `judge-v1.1`) is refused: it needs Chad's dated decision and a new rule |
+| `judge-freeze` | Freezes the judge of a `ready` report into `<artifact root>/judge-selections/<id>.json`, for B8's `--frozen-judge`. It freezes only the report the pre-registered rule chooses (`calibration.preregistered_choice`: once `judge-v1` and `judge-v2` have each been measured once on the assessment and each has a calibration report, v2 if its report is `ready`, else v1 if its report is `ready`), and at most one selection per assessment. A measured run of any other prompt version on the assessment (a `judge-v3` or `judge-v1.1`) is refused: it needs Chad's dated decision and a new rule. `--phase-a-not-met --decision-ref TEXT` (Open question 7(c), built on Chad's decision of November 25, 2026) is allowed only when no report on the assessment is `ready`; it freezes only a report of the run the pre-registered tie-break carries forward (more dimensions at or above the minimum, then the higher minimum agreement, then the later prompt version) and writes a selection whose basis status is `pending`, with that report's reasons and the decision reference. `judge --frozen-judge` on that selection prints a `frozen_judge` disclosure, and every `calibrate` report made with it says `Phase A not met` on its status line and as its first reason, and is never `ready`. On every load, every selection must be its assessment's only one, its run, prompt version and frozen identity must be its report's, a `ready` basis needs a `ready` report, and the pre-registered rule, re-run on the evidence, must still choose that report's run (with Phase A met for a `ready` basis, not met for a `pending` one). A `--frozen-judge` run on the assessment its judge was frozen from is never calibrated (`calibrate` refuses it) |
+| `judge-void` | Voids a judge run with no completed attempt on Chad's dated decision (`--decision-ref`, one nonblank line): writes one sealed record, `<assessment>/judges/<judge_run_id>/void.json`, with the decision reference, the time, the counts it verified and pins of the run's manifest and ledgers, and nothing else. It deletes, edits or moves no file and leaves a `.judge.lock` in place. It refuses a run whose own ledgers hold any completed attempt (valid or not), a run with a calibration report and a second void. The pre-registered rule, and so `judge-freeze`, then leaves the run out, but only while its void verifies against the run's evidence (the seal, the counts, the pins and still no completed attempt); a void that does not verify is refused, never skipped. The seal has no key, so the decision reference, the time and the lock flag are protected only by it. A voided run is never calibrated, and it still counts toward the 3 measured judge runs an assessment allows. Built on Chad's choice of November 25, 2026, "Void it, keep all files (Recommended)" |
 
 The judge rules:
 
@@ -866,7 +938,10 @@ The judge rules:
   and its response schema. A `--frozen-judge` run must match all of them. The code
   enforces the pre-registered selection rule: it refuses before v1 and v2 have each been
   measured once with a report, when a prompt version was measured twice, for any report
-  other than the rule's choice, and for a second selection on the same assessment.
+  other than the rule's choice, and for a second selection on the same assessment. With
+  `--phase-a-not-met`, it refuses without `--decision-ref` or with a blank one (exit 2),
+  while any report is `ready`, and for a report of any run other than the tie-break's. It
+  leaves out a judge run only through a verified `judge-void` record.
 
 Exit codes: 0 done, a complete judge run, a `ready` report, or a `diagnostic` report
 (`calibrate` then prints `status: diagnostic (never calibration)` first; on a development
@@ -874,8 +949,10 @@ assessment or a smoke run that is the planned outcome, not a refusal). 1 a refus
 pending state: an unfrozen reference, a spent judge-run budget, changed evidence, a
 qualification mismatch, a `pending` report (still written), a freeze of a report that is
 not `ready` or not the pre-registered rule's choice, a second selection for an assessment,
-a lock, or an existing id. 2 a usage or configuration error, including a bad
-judge prompt and an `--artifact-root` that differs from the config's. 3 controlled
+a lock, an existing id, a voided run's `judge-status`, or a refused void or one that no
+longer verifies. 2 a usage or configuration error, including a bad
+judge prompt, an `--artifact-root` that differs from the config's and a missing or blank
+`--decision-ref`. 3 controlled
 exhaustion: the judge run is `incomplete` (`judge-status` exits 3 too). 130 interrupted:
 run `judge-status`, then `judge --resume`. Errors are one line on stderr with absolute paths
 redacted and every credential value read scrubbed.
@@ -902,33 +979,109 @@ needs his go-ahead and a reachable server):
 10. On Chad's go-ahead, judge v1 and then v2 once each on `b6-labels-1`, then `calibrate`
     for each.
 11. `judge-freeze` on the report the pre-registered rule chooses (v2 if `ready`, else v1 if
-    `ready`). If neither is `ready`, Phase A is not met, no judge is frozen, and Chad
-    decides the next step.
+    `ready`). If neither is `ready`, Phase A is not met and the plain freeze refuses; Chad
+    decides the next step. On November 25, 2026 neither was `ready`, and Chad chose option
+    (c): `judge-freeze --phase-a-not-met --decision-ref TEXT` on v2's report, the
+    tie-break's choice, so B8 judges with v2 and every B8 report discloses that Phase A was
+    not met. That freeze is not yet written: the stopped run `phase-a-v1` (a leftover lock,
+    and a second measured `judge-v1` run) makes the rule refuse. Chad chose to void it
+    ("Void it, keep all files (Recommended)", November 25, 2026); the next steps are
+    `judge-void` on `phase-a-v1`, then that freeze (`docs/DECISIONS.md`).
 
 ## Run each step
 
-Each step runs on its own against saved artifacts. Steps 1 and 2 exist (B4), step 3's
-tooling exists (B6), and the tooling of step 4 and of step 6's Phase A exists (B7); the
-rest are not yet implemented (B8, B9):
+Each step runs on its own against saved artifacts, and all six are implemented:
 
 1. Generate: one prompt per category and setup profile writes each item from pinned doc sections (B4, B5, B8). Implemented.
 2. First-pass gate: schema, deterministic checks, duplicates, category balance (B4, B5). Implemented.
-3. Human labels: blind, resumable labeling against the pinned rubric (B6). Tooling implemented; no label entered yet.
-4. Judge: independent prompt at a lower temperature than the generator (B7). Tooling implemented; no judge run yet.
-5. Analyze: pass rates, agreement, intervals and five charts (B9).
-6. Iterate: Phase A judge calibration, Phase B generator correction (B7, B8). Phase A tooling implemented; no calibration yet.
+3. Human labels: blind, resumable labeling against the pinned rubric (B6). Done for the baseline (`b6-labels-1`, 30 items, frozen) and for the development items (`dev-labels-1`, 20 items, frozen).
+4. Judge: independent prompt at a lower temperature than the generator (B7). Implemented; judge v1 (`phase-a-v1-r2`, after the stopped `phase-a-v1`) and judge v2 (`phase-a-v2`) each judged all 30 baseline items.
+5. Analyze: pass rates, agreement, intervals and five charts (B9). Implemented: `bonsai-help analysis` (below).
+6. Iterate: Phase A judge calibration, Phase B generator correction (B7, B8). Phase A measured and not met (no judge calibrated); judge v2 carried to B8, disclosed, on Chad's option (c). Phase B measured on `b8-blind-1` and `v2-blind-1`; targets not met.
 
-A model is configured explicitly as a local OpenAI-compatible endpoint. The hosted path
-for graders without local models is refused for now (Chad, November 24, 2026): a run
-config with `hosted: true` fails at load with exit 2, before any request, until Chad
-authorizes a hosted path with an enforced cost cap. The fields `hosted`,
-`hosted_authorization` and `cost_cap_usd` are kept only so the schema stays stable. A
-hosted model is never used as a silent fallback.
+A model is configured explicitly as a local OpenAI-compatible endpoint, or as the one
+hosted path Chad authorized on November 28, 2026 (`docs/DECISIONS.md`, "hosted diagnostic").
+That path is OpenRouter for generation on the development split only. A run config with
+`hosted: true` loads only when all of these hold, and otherwise fails at load with exit 2,
+before any request:
+- `base_url` is exactly `https://openrouter.ai/api/v1`;
+- the key comes from `api_key_env` (never a file);
+- `temperature` is `null` (none is sent) and `reasoning_effort` is set;
+- `hosted_authorization` is set;
+- `hosted_authorization` equals Chad's recorded string (`config.HOSTED_AUTHORIZATION`),
+  and `model` is one of `config.HOSTED_MODELS` (GPT 5.6 Sol and GPT 6 Luna);
+- `cost_cap_usd` is at most that model's ceiling ($5 Sol, $1 Luna), and
+  `total_cost_cap_usd` is at least the run cap and at most $40 (raised from $15 by Chad,
+  November 28, 2026);
+- the prices are at least the model's listed prices;
+- `artifact_root` is `runs/`, so every hosted run shares one spend-ledger directory;
+- the embedding endpoint is local, with its own key source (`embedding_api_key_env` naming
+  another variable, or `embedding_api_key_file`), so the hosted key never reaches it;
+- `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` are unset, because the
+  SDK would send them as request headers.
+
+The caps are enforced by `hosted.CappedClient` with an append-only ledger,
+`<artifact_root>/hosted-spend/<run or collection id>.jsonl`:
+- before each request is recorded as started, its worst case is reserved, under a lock
+  over the ledger directory. The worst case is the input at one token per 3 characters,
+  plus 4,000 characters for the schema and message overhead, plus `max_tokens` of output,
+  all at the listed prices;
+- a request that could take the run past `cost_cap_usd`, or every ledger past
+  `total_cost_cap_usd`, is refused instead. Nothing is sent, the run is checkpointed
+  `interrupted`, and the command exits 4;
+- after a response, the reservation is settled at the larger of OpenRouter's reported
+  `usage.cost` and the reported tokens at the listed prices, or at the worst case when no
+  usage came back;
+- unreadable or implausible usage is settled at the worst case;
+- a request OpenRouter refused with HTTP 402 or 429 and no usage never ran, so it is
+  settled at $0 (basis `refused`, Chad, November 28, 2026);
+- an unsettled reservation counts at its worst case;
+- a ledger line that is not a ledger record stops every hosted run with an error to
+  inspect (exit 2), never something to repair.
+
+The ledger holds amounts, token counts and ids, never prompt or response text or a
+credential. The pipeline never reads `.env`: export the key variable in the shell that runs
+the command. Hosted judges stay refused. A hosted model is never used as a silent
+fallback.
+
+## Analysis and submission (B9, B10)
+
+The charts need the `analysis` extra. Each command writes once and refuses an existing
+id:
+
+```bash
+uv run --locked --extra analysis bonsai-help analysis --assessment-id b8-blind-1 \
+  --report-id b9-b8 --judge-report b8-judge-1-report
+uv run --locked bonsai-help export-submission --spec config/submission.json
+```
+
+- `analysis` reads one arm assessment through the verified loaders and Chad's frozen
+  labels. It writes `runs/reports/<id>/`: `data.json` and five charts.
+  - `pass-rates.png`: overall pass per arm, with the 80% target.
+  - `heatmap.png`: failures by category and dimension, as counts.
+  - `agreement.png`: human/judge agreement per dimension, marked "Phase A not met; not
+    calibration".
+  - `categories.png`: category distribution after the gate.
+  - `paired.png`: failures per dimension, before and after.
+  - `--trail ASSESSMENT=LABEL` adds `trail.png`, a development chart marked diagnostic.
+- `export-submission` copies whitelisted fields only into `submission/`, with a SHA-256
+  `MANIFEST.json`: datasets, traces, gate figures, labels (decisions, never notes), judge
+  decisions and reasons, and the charts. A scan for private details refuses the whole
+  export on one hit.
 
 ## Replay demo
 
-*Not yet implemented (B10).* An offline replay of committed fixture traces that needs
-no model and no credentials.
+The replay needs no model, no credentials and no `runs/` directory. It checks every
+committed submission file against `submission/MANIFEST.json` and recomputes each
+comparison's pass rates, intervals and improvement ratio from the exported labels:
+
+```bash
+uv run --locked bonsai-help replay-submission
+```
+
+To replay one pipeline step on saved artifacts (needs the git-ignored `runs/` directory),
+run the read-only status commands: `collection-status`, `cohort-status`, `assessment
+status`, `label-status` and `judge-status`.
 
 ## Repository layout
 

@@ -1,6 +1,6 @@
 """Assessment, labeling, judge and calibration commands: `assessment create | status`,
 `label`, `label-status`, `freeze-human-reference`, `judge`, `judge-status`, `judge-qualify`,
-`judge-examples`, `calibrate`, `judge-freeze`.
+`judge-examples`, `calibrate`, `judge-freeze`, `judge-void`.
 
 Every command takes `--artifact-root` (default `runs`; `runs/` or a path outside the
 repository) and `--assessment-id`. Summaries are one JSON object on stdout and are blind:
@@ -38,7 +38,10 @@ identity records is the root written to.
   through the config's embedding model before any chat call. `--frozen-judge` must match
   the judge a `judge-freeze` selection froze, exactly. It prints the run's blind status.
 - `judge-status` verifies a judge run and prints its blind status: counts, unknown
-  outcomes, unresolved blind ids and reported model ids, never a decision or reason.
+  outcomes, unresolved blind ids and reported model ids, never a decision or reason. A
+  voided run (`judge-void`) is verified through its void and shown with status `voided`,
+  its own status as `run_status` and the void's decision reference; it exits 1 (a voided
+  run is never complete).
 - `judge-qualify --config PATH --smoke-assessment-id ID --smoke-judge-run-id ID
   --qualification-id ID` writes a qualification receipt once (`qualification.qualify`);
   it makes no model call.
@@ -51,7 +54,22 @@ identity records is the root written to.
   or a development assessment).
 - `judge-freeze --report-id ID --selection-id ID` freezes the judge of a `ready` report
   (`calibration.freeze_judge`), only the one Decision 13's pre-registered rule chooses
-  (`calibration.preregistered_choice`) and only once per assessment.
+  (`calibration.preregistered_choice`) and only once per assessment. With
+  `--phase-a-not-met --decision-ref TEXT` (Open question 7(c), built on Chad's dated
+  decision of November 25, 2026), it is allowed only when no report on the assessment is
+  `ready`, freezes only a report of the run the pre-registered tie-break carries forward,
+  and writes a selection whose basis status is `pending`, with that report's reasons and
+  the decision reference. A `judge --frozen-judge` run on such a selection prints a
+  `frozen_judge` disclosure (`phase_a: not met`), and every calibration report made with
+  it states `Phase A not met` on its status line and as its first reason, and is never
+  `ready`. A blank `--decision-ref` is a usage error, like a missing one.
+- `judge-void --decision-ref TEXT` voids a judge run with no completed attempt on Chad's
+  dated decision (`calibration.void_judge_run`, Chad's choice of November 25, 2026, "Void it,
+  keep all files (Recommended)"): it writes `<judge run>/void.json` once and nothing else,
+  deletes, edits or moves no file and leaves a `.judge.lock` in place. It refuses a run whose
+  own ledgers hold a completed attempt, valid or not, a run with a calibration report and a
+  second void. `preregistered_choice`, and so `judge-freeze`, then skips that run only while
+  its void verifies against the run's evidence; a void that does not verify is refused.
 
 Exit codes: 0 done, labeling complete, a complete judge run, a `ready` report or a
 `diagnostic` one (the planned outcome on a development assessment or a smoke run, never
@@ -60,9 +78,12 @@ is not intact or is locked, an incomplete selection, an unmet freeze preconditio
 unmatched confirmation, changed or missing cohort, assessment or judge evidence, an
 unfrozen reference, a spent judge-run budget, a qualification mismatch, a `pending`
 report, which is still written, a freeze of a report that is not `ready` or not the
-pre-registered rule's choice, a second selection for an assessment, a lock, an id that
-already exists); 2 usage or configuration error, a stdin or stdout that is not a
-terminal included; 3 controlled exhaustion (a judge run left `incomplete`); 130
+pre-registered rule's choice, a `--phase-a-not-met` freeze while a report is `ready` or of
+another run, a second selection for an assessment, a lock, an id that
+already exists, a voided run's status, a void refused or one that no longer verifies);
+2 usage or configuration error (`--phase-a-not-met` without
+`--decision-ref`, or the reverse, and a blank `--decision-ref` on `judge-freeze` or
+`judge-void`), a stdin or stdout that is not a terminal included; 3 controlled exhaustion (a judge run left `incomplete`); 130
 interrupted (check `label-status`, `judge-status` or `assessment status` and inspect
 before continuing). Errors are one `error:` line on stderr with every absolute path
 redacted (`cli._redact`) and every credential value read scrubbed, never a traceback; the
@@ -116,6 +137,7 @@ JUDGE_COMMANDS = (
     "judge-examples",
     "calibrate",
     "judge-freeze",
+    "judge-void",
 )
 COMMANDS = (*LABEL_COMMANDS, *JUDGE_COMMANDS)
 ARTIFACTS = Path("runs")
@@ -177,6 +199,15 @@ def add_commands(commands) -> None:
         action="append",
         default=[],
         help="leave out the items this assessment selected (repeatable)",
+    )
+    sub.add_argument(
+        "--match-slots-of",
+        help="select exactly the items on the slots this assessment selected (paired labels)",
+    )
+    sub.add_argument(
+        "--allow-missing-slots",
+        action="store_true",
+        help="with --match-slots-of: record slots the cohort lacks instead of refusing",
     )
     sub.add_argument(
         "--rubric", type=Path, help=f"rubric, which must be chad_accepted (default {RUBRIC})"
@@ -285,6 +316,31 @@ def _add_judge_commands(commands) -> None:
     sub.add_argument("--assessment-id", required=True)
     sub.add_argument("--report-id", required=True)
     sub.add_argument("--selection-id", required=True)
+    sub.add_argument(
+        "--phase-a-not-met",
+        action="store_true",
+        help="Open question 7(c): no report is ready; freeze the run the pre-registered "
+        "tie-break carries forward, with basis status pending (needs --decision-ref)",
+    )
+    sub.add_argument(
+        "--decision-ref",
+        metavar="TEXT",
+        help="with --phase-a-not-met: the reference to Chad's dated decision",
+    )
+
+    sub = commands.add_parser(
+        "judge-void",
+        help="void a judge run with no completed attempt, on Chad's dated decision (once)",
+    )
+    root(sub)
+    sub.add_argument("--assessment-id", required=True)
+    sub.add_argument("--judge-run-id", required=True)
+    sub.add_argument(
+        "--decision-ref",
+        metavar="TEXT",
+        required=True,
+        help="the reference to Chad's dated decision to void the run (one line)",
+    )
 
 
 class _Context:
@@ -426,6 +482,8 @@ def _dispatch(args, root: Path) -> tuple[dict, int]:
             doc_config=_doc_config(),
             fixtures_dir=_fixtures(),
             exclude=args.exclude_assessment,
+            match_slots_of=args.match_slots_of,
+            allow_missing_slots=args.allow_missing_slots,
         )
         return _blind_summary(root, args.assessment_id), 0
     if command == "assessment":
@@ -556,6 +614,9 @@ def _judge_dispatch(args, context: _Context, transport) -> tuple[dict | str, int
     if command == "judge":
         return _judge(args, config, context, transport)
     if command == "judge-status":
+        voided = calibration.void_status(root, args.assessment_id, args.judge_run_id)
+        if voided is not None:
+            return voided, 1  # a voided run is verified, and never complete
         status = judge.judge_status(root, args.assessment_id, args.judge_run_id)
         return status, JUDGE_EXIT.get(status["status"], 1)
     if command == "judge-qualify":
@@ -579,10 +640,47 @@ def _judge_dispatch(args, context: _Context, transport) -> tuple[dict | str, int
             root, args.assessment_id, args.judge_run_id, args.report_id
         )
         return "\n".join(calibration.report_lines(report)), REPORT_EXIT[report["status"]]
-    selection = calibration.freeze_judge(
-        root, args.assessment_id, args.report_id, args.selection_id
+    if command == "judge-void":
+        return _void(args, root)
+    return _freeze_judge(args, root)
+
+
+def _blank_decision_ref(value: str | None) -> None:
+    if value is not None and not value.strip():
+        raise _Usage("--decision-ref must be nonblank: the reference to Chad's dated decision")
+
+
+def _void(args, root: Path) -> tuple[dict, int]:
+    _blank_decision_ref(args.decision_ref)
+    record = calibration.void_judge_run(
+        root, args.assessment_id, args.judge_run_id, args.decision_ref
     )
     return {
+        "assessment_id": record["assessment_id"],
+        "judge_run_id": record["judge_run_id"],
+        "status": "voided",
+        "verified": record["verified"],
+        "lock_present_at_void": record["lock_present_at_void"],
+        "decision_ref": record["decision_ref"],
+        "sha256": record["sha256"],
+    }, 0
+
+
+def _freeze_judge(args, root: Path) -> tuple[dict, int]:
+    _blank_decision_ref(args.decision_ref)
+    if args.phase_a_not_met and args.decision_ref is None:
+        raise _Usage("--phase-a-not-met needs --decision-ref, the reference to Chad's decision")
+    if args.decision_ref is not None and not args.phase_a_not_met:
+        raise _Usage("--decision-ref is only for --phase-a-not-met")
+    selection = calibration.freeze_judge(
+        root,
+        args.assessment_id,
+        args.report_id,
+        args.selection_id,
+        phase_a_not_met=args.phase_a_not_met,
+        decision_ref=args.decision_ref,
+    )
+    shown = {
         key: selection[key]
         for key in (
             "selection_id",
@@ -593,7 +691,11 @@ def _judge_dispatch(args, context: _Context, transport) -> tuple[dict | str, int
             "report_sha256",
             "prompt_version",
         )
-    }, 0
+    }
+    if calibration.phase_a_not_met(selection):
+        shown["phase_a"] = "not met"
+        shown["basis"] = selection["basis"]
+    return shown, 0
 
 
 def _judge(args, config: JudgeConfig, context: _Context, transport) -> tuple[dict, int]:
@@ -602,9 +704,17 @@ def _judge(args, config: JudgeConfig, context: _Context, transport) -> tuple[dic
         load_judge_prompt(config, with_examples=args.examples is not None)
     except ValueError as error:
         raise _Usage(str(error)) from None
-    frozen = None
+    frozen = disclosure = None
     if args.frozen_judge is not None:
-        frozen = calibration.load_selection(root, args.frozen_judge)["frozen_identity"]
+        selection = calibration.load_selection(root, args.frozen_judge)
+        frozen = selection["frozen_identity"]
+        if calibration.phase_a_not_met(selection):
+            disclosure = {
+                "selection_id": selection["selection_id"],
+                "phase_a": "not met",
+                "basis_status": selection["basis"]["status"],
+                "decision_ref": selection["basis"]["decision_ref"],
+            }
     with ExitStack() as stack:
         embedder = None
         if args.examples is not None and not args.resume:
@@ -623,7 +733,10 @@ def _judge(args, config: JudgeConfig, context: _Context, transport) -> tuple[dic
             frozen_judge=frozen,
             resume=args.resume,
         )
-    return status, JUDGE_EXIT.get(status["status"], 1)
+    exit_code = JUDGE_EXIT.get(status["status"], 1)
+    if disclosure is not None:
+        status = {"frozen_judge": disclosure, **status}
+    return status, exit_code
 
 
 def _examples(args, config: JudgeConfig, context: _Context, transport) -> tuple[dict, int]:

@@ -1226,3 +1226,57 @@ def test_completion_without_quotes_is_a_schema_invalid_attempt_through_the_real_
     assert {a["parent_attempt_id"] for a in retries} == {a["attempt_id"] for a in invalid}
     items = ledger(config, "items.jsonl")
     assert len(items) == 5 and all(r["quotes"] for r in items)
+
+
+# The section selector (retrieval amendment, Chad, November 28, 2026).
+
+
+def offered_by_slot(config):
+    return {
+        i["slot_id"]: [CitedSection.model_validate(c) for c in i["offered_sections"]]
+        for i in ledger(config, "items.jsonl")
+    }
+
+
+def test_plan_uses_task_selector(config):
+    from bonsai_help import retrieval
+
+    config = config.model_copy(update={"selector": "task-v1"})
+    execute(config, count=10)
+    slots = sampler.plan_slots(PROFILES, "development", 10)
+    ranks = retrieval.plan_ranks(slots)
+    assert any(ranks)  # a rank-0-only bug would otherwise pass
+    offered = offered_by_slot(config)
+    for slot, rank in zip(slots, ranks, strict=True):
+        expected = retrieval.select_task_sections(
+            slot,
+            config.seed,
+            rank=rank,
+            config=DOC_CONFIG,
+            profiles=PROFILES,
+            fixtures_dir=FIXTURES,
+        )
+        assert offered[slot.slot_id] == expected
+
+
+def test_plan_default_selector_is_unchanged(config):
+    execute(config)
+    offered = offered_by_slot(config)
+    for slot in sampler.plan_slots(PROFILES, "development", 5):
+        assert offered[slot.slot_id] == sampler.sample_sections(
+            slot, config.seed, config=DOC_CONFIG, profiles=PROFILES, fixtures_dir=FIXTURES
+        )
+
+
+def test_manifest_records_the_selector(config):
+    manifest = execute(config.model_copy(update={"selector": "task-v1"}))
+    assert manifest["settings"]["selector"] == "task-v1"
+
+
+def test_resume_refuses_a_changed_selector(config):
+    with pytest.raises(KeyboardInterrupt):
+        execute(config, FakeClient(interrupt_call=2))
+    before = artifact_hashes(run_dir(config))
+    with pytest.raises(ValueError, match="resume requires"):
+        execute(config.model_copy(update={"selector": "task-v1"}), resume=True)
+    assert artifact_hashes(run_dir(config)) == before

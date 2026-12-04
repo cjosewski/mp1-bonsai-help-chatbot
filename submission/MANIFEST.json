@@ -1,0 +1,85 @@
+{
+  "created_at": "2026-11-30T01:35:26.155694+00:00",
+  "files": {
+    "charts/b8/agreement.png": "09b1e86e6a64269536986190d5c15c9abf3228ac56ccf5e7edd24f449729055d",
+    "charts/b8/categories.png": "000af7b31af7f1fcb4d2c2bd441663b21fe5dd494fdda0c631609d5461d71a30",
+    "charts/b8/data.json": "2c51f9a82f76cf584ad3c21155da9a305d30f17925ca63f50cd63e2d61233f33",
+    "charts/b8/heatmap.png": "a531fa47128ef45c7f91127e6bb22914b867acb927de2ef388222f9e5b48181d",
+    "charts/b8/paired.png": "fe0907b49dc910fdca0cc78966a2d07962073e4aa2dbf955818ea8557e1a1be6",
+    "charts/b8/pass-rates.png": "9081f179935c4f9f267b25594b1a51ad6a0a1fb97d70bb43985523c3bdefc063",
+    "charts/v2/agreement.png": "16253759dc7cd653f26421e71069d4cc2808c6188841274bb95976af78e8488e",
+    "charts/v2/categories.png": "15d4234f96f9acc3c4b660d9cb15e9bbad9c4967e8156c8aac37cea55baa59f0",
+    "charts/v2/data.json": "f12984dd78c6cf2ee521b23103265eb3436b4878bafee128a0b82ebe8c4cce0c",
+    "charts/v2/heatmap.png": "820be0c42d5cd1110d659dc2fff84a1dac0941740c7f9451c74a1444525636e2",
+    "charts/v2/paired.png": "44d37a048c2e3f43fb3f8dc57755c039aa7eb70bb442d0b55a4b1a9f3b706c54",
+    "charts/v2/pass-rates.png": "4601be49426297916f9332a0cc58bb6e47dcb0160e547f72034bd2c399beb619",
+    "charts/v2/trail.png": "fde1bb2a43238e5307b6dd681d934f84cc55989b81fd9dae34e30af0c9654b28",
+    "datasets/b8-baseline.jsonl": "a5e1ecd22d52156c218e957df61a6566d7e9b2e9cff8ac2dfa0250425229e898",
+    "datasets/b8-corrected.jsonl": "18ba3e89b1076f54fa92479d50504b891f65acfd49f5656c429cfc03b59c17ad",
+    "datasets/v2-baseline.jsonl": "c53972a081be8fd2dbf21d1e3eb445a8fd23f5f2efc9935824e99ccdf361d0f2",
+    "datasets/v2-corrected.jsonl": "2326571e027c10f9291bf138410b7d7ac271f64749aac0e9f556b41de4d63d27",
+    "gate/baseline-2026-11-24-r2-b01.json": "87630326f7241b29a4ae2fc586ff44ec8b51d44db366b0eab45f4618fe8ce6bf",
+    "gate/baseline-2026-11-26-b01.json": "eebcb9c9f036fb954954a5828f583fca5da945022fb6e3d0fc27fe316dcb6a89",
+    "gate/corrected-b8-1-r2-b01.json": "6f854584876c7b389a722b52818322cd62e1d399f91d71a5be951e0d4ea74704",
+    "gate/corrected-v2-1-b01.json": "a7fe208e8ec6ea9fe770976fa86eee8fb31338c232ddf67d60ad59ad0ce33b7f",
+    "judge/b8.jsonl": "1a89754dbf9b853971c1f5f0788fd4c3fe12ba860357ed8027fd535c4a372efd",
+    "judge/v2.jsonl": "d2abe0b8ca90566e9356deba85ec51d3cae3582caf420e208b74db68aeac6324",
+    "labels/b8.jsonl": "c7ad0c137f31b8e299fc120bc070a03b4b9e6d0b9be78fcb8101bd462f3a4d65",
+    "labels/v2.jsonl": "7f397cb31db032ee5bce982b3ad29f5e6a52601fd80c50c526db5e7059ed3dcf",
+    "traces/b8-baseline.jsonl": "7204f224c1f60ac7821c113f276ab2768ae2ea5e92de3367c5c0a5f9eb50c38a",
+    "traces/b8-corrected.jsonl": "025bcca7d0bb4ef5e0f512dd56ee65d19ec5b22efc34ec7304174499d1f4b9d8",
+    "traces/v2-baseline.jsonl": "ac7e05ff495debec705a6d7ef7c9c40c570e8d30fbdf807b85fd1cf3ff04f4ea",
+    "traces/v2-corrected.jsonl": "9645402b393684409d95a13cfa4fc6c68e27d122a8d16e8018d90d0d928c0e17"
+  },
+  "schema_version": "1",
+  "sources": [
+    {
+      "arm": "baseline",
+      "cohort_id": "baseline-b5-cohort-1",
+      "collection_id": "baseline-2026-11-24-r2",
+      "collection_sha256": "0347914a062a2094c9844a55cca71eca0711435653d62ad49bc942c91e2da95a",
+      "comparison": "b8",
+      "retained": 56
+    },
+    {
+      "arm": "corrected",
+      "cohort_id": "corrected-b8-cohort-1",
+      "collection_id": "corrected-b8-1-r2",
+      "collection_sha256": "3ba72f679a3c0241bb4c5be09a20960a10add37077fe8292cddffceb7d292364",
+      "comparison": "b8",
+      "retained": 58
+    },
+    {
+      "arm": "baseline",
+      "cohort_id": "baseline-2026-11-26-cohort-1",
+      "collection_id": "baseline-2026-11-26",
+      "collection_sha256": "27345ac1ac00919cfd9d4c3d090f60e2ebc4a04bbe44e8d8cf13708db841efd3",
+      "comparison": "v2",
+      "retained": 58
+    },
+    {
+      "arm": "corrected",
+      "cohort_id": "corrected-v2-cohort-1",
+      "collection_id": "corrected-v2-1",
+      "collection_sha256": "e29251721728b1cb637cc4dd9ce9734d86926250a26347c12a985ac74a8afab7",
+      "comparison": "v2",
+      "retained": 62
+    }
+  ],
+  "spec": {
+    "comparisons": [
+      {
+        "assessment_id": "b8-blind-1",
+        "judge_run_id": "b8-judge-1",
+        "name": "b8",
+        "report_id": "b9-b8"
+      },
+      {
+        "assessment_id": "v2-blind-1",
+        "judge_run_id": "v2-judge-1",
+        "name": "v2",
+        "report_id": "b9-v2"
+      }
+    ]
+  }
+}
